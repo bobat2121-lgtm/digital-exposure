@@ -1,0 +1,110 @@
+{
+  "edition": "2026-11-30",
+  "retrievedAt": "2026-11-30T13:28:18.855964+00:00",
+  "update_type": "reviewed Strive balance (collector period mismatch, SATS row); automatic Strategy roll-forward",
+  "filings": {
+    "MSTR": {
+      "accession": "0001193125-26-480940",
+      "balanceDate": "2026-11-29",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm",
+      "sha256": "2ef09791eca323e6b78f5a537e3e12501a546d091473d69cc09fc3ab9d270bcc"
+    },
+    "ASST": {
+      "accession": "0001628280-26-076123",
+      "balanceDate": "2026-11-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026076123/asst-20261130.htm",
+      "sha256": "00f73a7b01b9a6b86c0d34ced035a135fab03c19441bfb18d48a3de8942782a9"
+    }
+  },
+  "strategy_automatic": {
+    "balance_date": "2026-11-29",
+    "seed": "reconciliation-2026-11-09.json (Nov 8: 425,591,000 basic shares) + Nov 15, Nov 22 and Nov 29 8-K ATM shares",
+    "effective_common_shares": 429857860,
+    "strc_repurchased_shares": 2316243,
+    "strc_repurchase_cash_usd": 227100000,
+    "usd_reserve_usd": 3710000000,
+    "usd_cash_usd": 810600000,
+    "preferred_claims_usd": 11473410136.655554,
+    "preferred_claims_eur": 787701388.8888888,
+    "debt_principal": 6753703000,
+    "note": "Basic shares roll the reviewed Nov 8 count forward with the 8-K ATM shares (254,144 this week); employee issuance is not included. STRC shares fall to 73,152,198 after the 2,316,243-share repurchase; it accrues its declared unpaid daily dividends ($0.10/share). STRF's ten-close mean is now below $100, so it uses the $100 floor. Comparison BTC and EUR/USD marks are the automatic hour marks at the Nov 23 8-K's acceptance, since no Nov 23 release snapshot was archived."
+  },
+  "strive_preferred_components": {
+    "SATA": {
+      "shares": 14030176,
+      "base": 100,
+      "annual_rate_pct": 13,
+      "claims_usd": 1403017600
+    },
+    "SATS": {
+      "shares": 7173838,
+      "base": 100,
+      "annual_rate_pct": 15,
+      "accrued_dividends_usd": 0,
+      "claims_usd": 717383800
+    }
+  },
+  "strive_sats_funding": {
+    "issued_shares": 32801,
+    "gross_proceeds_usd": 2985000,
+    "basis": "8-K ATM table, after 4pm Nov 20 through 4pm Nov 27, gross before sales agent commissions"
+  },
+  "strive_common_atm": {
+    "issued_shares": 365526,
+    "gross_proceeds_usd": 5458000,
+    "ledger_method": "net share change x dated 1-minute ASST VWAP (data/asst-vwap-2026-11-30.json), the report's established estimate; the disclosed gross figure is recorded here for comparison"
+  },
+  "strive_preferred_closes": {
+    "SATA": [
+      97.94999694824219,
+      97.7300033569336,
+      94.33000183105469,
+      93.20999908447266,
+      89.0199966430664,
+      88.37000274658203,
+      85.0,
+      89.75,
+      89.44999694824219,
+      90.62000274658203
+    ],
+    "SATS": [
+      96.54000091552734,
+      96.91999816894531,
+      94.3499984741211,
+      93.45999908447266,
+      89.66000366210938,
+      89.55000305175781,
+      85.76000213623047,
+      90.30000305175781,
+      88.38999938964844,
+      88.5
+    ]
+  },
+  "strive_btc_cost": {
+    "usd": 3000000,
+    "btc": 48,
+    "reported_average_price_usd": 62257,
+    "filing_activity_period": [
+      "2026-11-21",
+      "2026-11-27"
+    ],
+    "basis": "8-K: 48 BTC at about $62,257 (purchase sentence Nov 21-29; balance table Nov 27 already includes them). Issuer dashboard: 48.18770419 BTC, $3,000,000, dated Nov 27."
+  },
+  "source_documents": {
+    "strategy-8k.html": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526480940/mstr-20261130.htm",
+      "bytes": 211393,
+      "sha256": "2ef09791eca323e6b78f5a537e3e12501a546d091473d69cc09fc3ab9d270bcc"
+    },
+    "strive-8k.html": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026076123/asst-20261130.htm",
+      "bytes": 66383,
+      "sha256": "00f73a7b01b9a6b86c0d34ced035a135fab03c19441bfb18d48a3de8942782a9"
+    },
+    "strive-dashboard.json": {
+      "url": "https://strive.com/treasury/api/dashboard/base-data",
+      "bytes": 93388,
+      "sha256": "41c7755b006ae9f48f55580f08a7ebc0289f31fd5030eadebcabe80fe173bcb5"
+    }
+  }
+}

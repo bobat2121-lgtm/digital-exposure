@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-11-23.1",
+  "revision": "2026-11-30.1",
   "basis": "Dated supplemental inputs; NAV estimates use ending preferred shares and ordinary accrued dividends. No supplement automatically rolls into a newer balance date.",
   "balances": {
     "MSTR": {
@@ -415,6 +415,51 @@
           "https://api.strategy.com/btc/strcKpiData",
           "https://query1.finance.yahoo.com/v8/finance/chart/"
         ]
+      },
+      "2026-11-29": {
+        "effective_common_shares": 429857860,
+        "debt_principal": 6753703000,
+        "preferred_claims_usd": 11473410136.655554,
+        "preferred_claims_eur": 787701388.8888888,
+        "auto_reconciled": true,
+        "components": {
+          "STRF": {
+            "shares": 12839689,
+            "base": 100.0,
+            "accrual_days": 59,
+            "annual": 10.0
+          },
+          "STRC": {
+            "shares": 73152198,
+            "base": 100.0,
+            "accrual_days": null,
+            "annual": 12.0,
+            "declared_unpaid_per_share": 0.1
+          },
+          "STRK": {
+            "shares": 14020744,
+            "base": 100.0,
+            "accrual_days": 59,
+            "annual": 8.0
+          },
+          "STRD": {
+            "shares": 14024221,
+            "base": 100.0,
+            "accrual_days": 59,
+            "annual": 10.0
+          },
+          "STRE": {
+            "shares": 7750000,
+            "base": 100.0,
+            "accrual_days": 59,
+            "currency": "EUR"
+          }
+        },
+        "limitations": "Basic shares roll the reviewed count forward with 8-K ATM activity; employee issuance since review is not included. Claims: max($100, ten-close mean) plus 30/360 accrual \u2014 STRC declared unpaid daily dividends of $0.10/share, quarterly series 59 days; scheduled payments assumed paid.",
+        "sources": [
+          "https://api.strategy.com/btc/strcKpiData",
+          "https://query1.finance.yahoo.com/v8/finance/chart/"
+        ]
       }
     },
     "ASST": {
@@ -656,6 +701,32 @@
           "https://strive.com/treasury/api/dashboard/base-data"
         ],
         "limitations": "SATA and SATS use their $100 preference floors; the ten closes before Nov 20 and the Nov 20 close remain below par. SATA daily dividends are treated paid through November 20 (the issuer lists the Nov 20 payment paid). SATS pays $0.0658 each business day on that day (8-K of Oct 21), so none is unpaid at the Nov 20 close. No ATM sales of Class A, SATS or SATA and no bitcoin purchases in the Nov 14-20 period."
+      },
+      "2026-11-27": {
+        "debt_principal": 0,
+        "preferred_claims_usd": 2120401400,
+        "preferred_claims_eur": 0,
+        "preferred_components": {
+          "SATA": {
+            "shares": 14030176,
+            "base": 100,
+            "annual_rate_pct": 13,
+            "claims_usd": 1403017600
+          },
+          "SATS": {
+            "shares": 7173838,
+            "base": 100,
+            "annual_rate_pct": 15,
+            "accrued_dividends_usd": 0,
+            "claims_usd": 717383800
+          }
+        },
+        "sources": [
+          "https://www.sec.gov/Archives/edgar/data/1920406/000162828026076123/asst-20261130.htm",
+          "https://www.sec.gov/Archives/edgar/data/1920406/000162828026066608/asst-20261021.htm",
+          "https://strive.com/treasury/api/dashboard/base-data"
+        ],
+        "limitations": "SATA and SATS use their $100 preference floors; the ten closes before Nov 27 and the Nov 27 close remain below par. SATA daily dividends are treated paid through November 27 (the issuer lists the Nov 27 record-date payment of Nov 30 paid). SATS pays $0.0658 each business day on that day (8-K of Oct 21), so none is unpaid at the Nov 27 close. SATS financing is the 8-K's disclosed $2.985m gross proceeds for 32,801 shares, before sales agent commissions. Strive bought 48 BTC for about $3.0m. SATA's rate rises to 13.25% from December 1 (8-K of Nov 12); not yet in effect."
       }
     }
   },
@@ -671,7 +742,8 @@
     "2026-10-25": 80265.94,
     "2026-11-01": 77544,
     "2026-11-08": 74713.25,
-    "2026-11-15": 64136.31
+    "2026-11-15": 64136.31,
+    "2026-11-22": 63784.44921875
   },
   "comparison_release_dates": {
     "2026-08-30": "2026-08-31",
@@ -685,7 +757,8 @@
     "2026-10-25": "2026-10-26",
     "2026-11-01": "2026-11-02",
     "2026-11-08": "2026-11-09",
-    "2026-11-15": "2026-11-16"
+    "2026-11-15": "2026-11-16",
+    "2026-11-22": "2026-11-23"
   },
   "balance_marks": {
     "2026-08-30": {
@@ -771,6 +844,12 @@
     },
     "2026-11-20": {
       "STRC": 93.6
+    },
+    "2026-11-22": {
+      "EURUSD=X": 1.0933741331100464
+    },
+    "2026-11-27": {
+      "STRC": 98.9009900990099
     }
   },
   "preferred_audit_files": [
