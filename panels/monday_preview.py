@@ -49,7 +49,7 @@ class CompanyExtras:
     ticker: str
     amplification_pct: float | None = None      # (preferred notional + debt) ÷ BTC value, in % (Strive's ratio)
     amplification_change_pp: float | None = None
-    amplification_x: float | None = None        # in ×, each issuer's own formula (see build_preview); shown as (× − 1) in %
+    amplification_x: float | None = None        # in ×, each issuer's own formula (see build_preview); Strategy's is shown
     amplification_change_x: float | None = None
     amplification_source: str = ""
     preferred_pct: float | None = None
@@ -79,6 +79,7 @@ class CompanyExtras:
     residual_label: str = "Dividends"           # display name; calculation notes retain funding limitations
     balance_source: str = "SEC 8-K"
     stated_dividends: float | None = None       # Strategy's 8-K figure for dividends and interest, if given
+    dividends_stated: bool = False              # Dividends is that 8-K figure (within the Reserve's $0.01B rounding)
     reserve_months: float | None = None
     target_months: float | None = None
     target_kind: str = ""
@@ -342,6 +343,10 @@ def _preferred_split(activities, net) -> tuple[float | None, float | None, tuple
     return sold, bought, tuple(series)
 
 
+# Two USD Reserve balances, each rounded to $0.01B in the 8-K: their difference is exact to ±$10m.
+RESERVE_ROUNDING = 10_000_000
+
+
 def funding_flows(e: CompanyExtras) -> tuple[list, list] | None:
     """The week's cash, each flow once with its direction: (money in, money out), each a list of
     (label, amount, kind). The two sides add up to the same total by construction. None when a
@@ -464,6 +469,11 @@ def build_preview(report: Report, prices: dict, feed: dict, extras: dict, *, now
                      if prior_bitcoin and prior.debt_principal is not None and prior.preferred_claims is not None else None)
         liquid, prior_liquid = liquid_assets(current), liquid_assets(prior)
         liquid_change = liquid - prior_liquid if liquid is not None and prior_liquid is not None else None
+        if (ticker == "ASST" and liquid_change is not None and prior.cash is not None
+                and company.prior_securities_at_current_prices is not None):
+            # Cash moved, not the STRC price: last week's STRC shares at this week's price, so only cash and
+            # STRC shares bought or sold count (Dec 7, 2026: a $6.0m fall in STRC's value read as dividends).
+            liquid_change = liquid - (prior.cash + company.prior_securities_at_current_prices)
         if ticker == "MSTR":
             reserve, cash = _n(facts.get("usd_reserve_usd")), _n(facts.get("usd_cash_usd"))
             detail = (f"{_money(reserve, False)} reserve + {_money(cash, False)} USD cash"
@@ -484,6 +494,16 @@ def build_preview(report: Report, prices: dict, feed: dict, extras: dict, *, now
         stated = _n(facts.get("usd_reserve_dividends_interest_usd"))
         if stated is None and ticker == "MSTR":
             stated = _n((strategy_weeks().get(company.balance_date) or {}).get("reserve_dividends_interest_usd"))
+        dividends = funding - btc_cost if funding is not None and btc_cost is not None else None
+        dividends_stated = False
+        if (ticker == "MSTR" and stated is not None and dividends is not None
+                and abs(stated - dividends) <= RESERVE_ROUNDING):
+            # The 8-K states the dividends paid from the USD Reserve but rounds the Reserve's balance to
+            # $0.01B, so the balance change can be up to $10m off. Within that, the stated figure is the
+            # exact one: Dividends shows it and the cash drawn follows (owner's decision, Dec 7, 2026).
+            liquid_change -= stated - dividends
+            funding = raised - liquid_change
+            dividends, dividends_stated = stated, True
         if ticker == "MSTR":
             # Strategy's amplification (strategy.com KPI since Jul 23, 2026): BTC reserve ÷ net BTC reserve.
             kpi = _n(((extras.get("strategy") or {}).get("btc") or {}).get("amplification"))
@@ -533,7 +553,7 @@ def build_preview(report: Report, prices: dict, feed: dict, extras: dict, *, now
             amplification_change_pp=amp - prior_amp if amp is not None and prior_amp is not None else None,
             btc_cost=btc_cost, btc_cost_source=cost_source, stated_dividends=stated,
             reported_btc_purchase_price=_n(review.get("reported_weekly_average_btc_price_usd")),
-            dividends=funding - btc_cost if funding is not None and btc_cost is not None else None,
+            dividends=dividends, dividends_stated=dividends_stated,
             residual_label="Dividends",
             balance_source=review.get("balanceSource", "SEC 8-K"),
             preferred_pct=current.preferred_claims / bitcoin * 100 if bitcoin and current.preferred_claims is not None else None,
@@ -769,11 +789,11 @@ def _logo(canvas, c, theme, p, x, middle):
 
 
 def _amplification(e: CompanyExtras) -> tuple[str, str]:
-    """Each issuer's own ratio as a percent above 1×, (× − 1) × 100, so 1.51× reads 51%;
-    the weekly change in percentage points."""
-    if e.amplification_x is not None:
-        change = e.amplification_change_x * 100 if e.amplification_change_x is not None else None
-        return _pct((e.amplification_x - 1) * 100, 0), _pct(change, 1, True, " pp")
+    """Each issuer's own figure, as that issuer states it (owner's decision, Dec 7, 2026). Strategy: a
+    multiple (1.53×), its weekly change in ×. Strive: its Amplification Ratio in % (102%), its weekly
+    change in percentage points."""
+    if e.ticker == "MSTR" and e.amplification_x is not None:
+        return _multiple(e.amplification_x), _pct(e.amplification_change_x, 2, True, "×")
     return _pct(e.amplification_pct, 0), _pct(e.amplification_change_pp, 1, True, " pp")
 
 
@@ -918,6 +938,10 @@ def _stated_dividends_note(e) -> str:
     """Strategy's 8-K dividends and interest beside Dividends. Dividends is what the cash change leaves, so it is net of
     interest earned on cash as well as the 8-K's rounding (Oct 5, 2026: $142.5m stated, $117.3m Dividends, after
     $22.2m of STRC buybacks were funded with interest earned)."""
+    if e.dividends_stated:
+        return (f"Strategy's Dividends is the 8-K's figure for dividends and interest paid from the USD Reserve, "
+                f"{_money(e.stated_dividends, False)}. The 8-K rounds the Reserve's balance to $0.01B, so the cash "
+                "drawn is what that figure, the buybacks and the bitcoin leave after the week's raise.")
     text = f"Strategy's 8-K put the week's dividends and interest at {_money(e.stated_dividends, False)}"
     gap = None if e.dividends is None else e.stated_dividends - e.dividends
     if gap is not None and abs(gap) >= 50_000:
@@ -940,11 +964,11 @@ def notes(preview: MondayPreview) -> list[str]:
         "Strive's common figure is an estimate: net share change × activity-period VWAP.",
         f"BTC = the week's bitcoin purchase cost, fees included ({costs}). Dividends = the rest of the week's funding: preferred "
         f"dividends and interest, plus fees and other uses. {stated}".strip(),
-        "Amplification uses each issuer's own formula, shown as a percent above 1× ((× − 1) × 100: 1.51× is 51%), its weekly "
-        "change in percentage points. Strategy: BTC reserve ÷ net BTC reserve (BTC + USD − debt − preferred), its strategy.com "
-        "KPI since July 23, 2026. Strive: (debt + preferred notional) ÷ BTC value, the \"Amplification Ratio\" on its treasury "
-        "dashboard; Strive has no debt. The two measure different things and are not comparable. Weekly changes come from "
-        "the filed balances.",
+        "Amplification uses each issuer's own formula, as that issuer states it. Strategy: BTC reserve ÷ net BTC reserve "
+        "(BTC + USD − debt − preferred), a multiple, its strategy.com KPI since July 23, 2026; weekly change in ×. Strive: "
+        "(debt + preferred notional) ÷ BTC value, a percent, the \"Amplification Ratio\" on its treasury dashboard; weekly "
+        "change in percentage points; Strive has no debt. The two measure different things and are not comparable. Weekly "
+        "changes come from the filed balances.",
         "NAV, price/NAV, coverage and growth are estimates from dated balances and reconstructed preferred "
         "claims at the displayed prices; growth holds prices constant. Per-share figures divide by Strategy's basic "
         "Class A + B shares and by Strive's fully diluted shares (Class A + B + options + RSUs/RSAs, warrants excluded: "

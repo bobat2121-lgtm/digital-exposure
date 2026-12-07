@@ -544,11 +544,15 @@ MONDAY_FORMULAS = (
     ("Funding", (
         ("Capital raised", "ATM and other disclosed offering proceeds − repurchase cost, common and preferred. Strive's "
                            "common figure is an estimate: net share change × activity-period VWAP."),
-        ("Cash drawn / kept", "Liquid assets last week − this week. Strategy: USD Reserve + USD Cash. Strive: cash + the STRC it holds."),
+        ("Cash drawn / kept", "Cash last week − this week. Strategy: USD Reserve + USD Cash; the 8-K rounds the Reserve to $0.01B, "
+                              "so when its stated dividends fit within that rounding the cash drawn follows them. Strive: cash, plus "
+                              "any STRC shares sold or bought at the current price; a move in STRC's price is not cash."),
         ("Waterfall", "Common + preferred + cash drawn (or − cash kept) = BTC + Dividends. Strive shows SATA and SATS separately; their rows replace the preferred total. SATA uses net new shares × $100; SATS ATM issuance uses net new shares × the dated weekly VWAP estimate, before fees. Disclosed offering proceeds take precedence."),
         ("BTC", "The week's bitcoin purchase cost, fees included: Strategy's 8-K \"Aggregate Purchase Price\"; "
                 "Strive's dashboard purchase cost."),
-        ("Dividends", "Funding − BTC: preferred dividends, interest, fees and other uses."),
+        ("Dividends", "Strategy: the 8-K's dividends and interest paid from the USD Reserve, when the reported balances agree "
+                      "with it within their rounding; otherwise, and for Strive, funding − BTC: preferred dividends, interest, "
+                      "fees and other uses."),
         ("Price paid", "Reported average purchase price when available; otherwise bitcoin cost ÷ bitcoin bought. Rounded aggregate cost may imply a different average."),
     )),
     ("Per share", (
@@ -563,11 +567,12 @@ MONDAY_FORMULAS = (
                         "RSUs/RSAs, warrants excluded; the 8-K's \"Assumed Fully Diluted Shares\"), the default on "
                         "Strive's dashboard, so NAV / share and price / NAV match its Net Treasury Asset Value per share "
                         "and Multiple to Net Treasury Asset Value. The shares row stays Class A + B."),
-        ("Amplification", "Shown as a percent above 1×: (ratio − 1) × 100, so 1.51× reads 51%; weekly change in points."),
+        ("Amplification", "Each issuer's own figure, as it states it: Strategy's is a multiple, Strive's a percent. "
+                          "The two are not comparable."),
         ("Amplification, Strategy", "BTC reserve ÷ net BTC reserve = BTC value ÷ (BTC value + USD − debt − preferred), "
-                                    "strategy.com's KPI since July 23, 2026 (1.25× shows as 25%)."),
-        ("Amplification, Strive", "(debt + preferred notional) ÷ BTC value, Strive's dashboard \"Amplification Ratio\" "
-                                  "(its 50.5% shows as 51%). The two are not comparable."),
+                                    "strategy.com's KPI since July 23, 2026; weekly change in ×."),
+        ("Amplification, Strive", "(debt + preferred notional) ÷ BTC value, Strive's dashboard \"Amplification Ratio\"; "
+                                  "weekly change in percentage points."),
         ("Weekly changes", "This week's balances vs last week's, each at its own week's BTC price (growth rows hold prices constant)."),
     )),
     ("Coverage", (

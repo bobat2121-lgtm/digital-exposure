@@ -238,6 +238,14 @@ def calculate_company(company: Company, current_btc_price: float | None,
     amplification, previous_amplification = _ratio(bitcoin, nav), _ratio(previous_bitcoin, previous_nav)
     preferred_ratio, previous_preferred_ratio = _ratio(current.preferred_claims, bitcoin), _ratio(prior.preferred_claims, previous_bitcoin)
     preferred_pct = None if preferred_ratio is None else preferred_ratio * 100.0
+
+    def credit_pct(snapshot, value):
+        if not _known(snapshot.debt_principal) or not _known(snapshot.preferred_claims):
+            return None
+        share = _ratio(snapshot.debt_principal + snapshot.preferred_claims, value)
+        return None if share is None else share * 100.0
+
+    credit, previous_credit = credit_pct(current, bitcoin), credit_pct(prior, previous_bitcoin)
     previous_preferred_pct = None if previous_preferred_ratio is None else previous_preferred_ratio * 100.0
     # Reprice prior BTC, securities and any foreign-currency preferred claims.
     # A combined reserve always needs an explicit current-price valuation.
@@ -303,6 +311,9 @@ def calculate_company(company: Company, current_btc_price: float | None,
         weekly_btc_purchases=bitcoin_activity_amount(company.weekly_btc_purchases),
         weekly_btc_sales=bitcoin_activity_amount(company.weekly_btc_sales),
         constant_price_nav_change_pct=_percentage_change(_ratio(nav, current_count), previous_constant_per_share),
+        market_nav_change_pct=_percentage_change(_ratio(nav, current_count), _ratio(previous_nav, prior_count)),
+        credit_to_btc_pct=credit,
+        credit_to_btc_change_pp=_difference(credit, previous_credit),
         net_btc_amplification=amplification,
         amplification_change=_difference(amplification, previous_amplification),
         preferred_to_btc_pct=preferred_pct,

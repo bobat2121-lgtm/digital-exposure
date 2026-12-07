@@ -82,6 +82,10 @@ def _prices(fresh: bool = False):
         value, age = live.get("prices", _pull_prices, 60, wait=8, block=True)
     else:
         value, age = _live("prices")
+        if age is not None and age > STALE_QUOTES:
+            # First view after a long idle: wait briefly for the refresh that view started, instead of
+            # showing a morning's stock quotes beside a live BTC price all afternoon (Dec 7, 2026).
+            value, age = _live("prices", block=True)
     error = (live.status().get("prices") or (None, ""))[1]
     reason = f": {error}" if error else ""
     if value is None:

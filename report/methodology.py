@@ -30,14 +30,17 @@ bars, before fees; noncash share changes can affect this proxy. Preferred capita
 uses issuance cash less repurchases; SATA uses net new shares × $100 before
 fees. Repurchase average = repurchase cash ÷ shares repurchased.
 
-**Growth.** WoW compares the dated snapshots; QTD starts June 30, 2026 and YTD
-December 31, 2025. Growth is ending per-share value ÷ starting value − 1.
-NAV growth holds BTC, securities and FX prices constant at current marks;
+**Growth.** WoW compares the dated snapshots. Weekly NAV/share values each week
+at its own prices, so it carries BTC's move as well as the week's financing.
+QTD starts at the prior quarter's last reconciled balance (named on the card)
+and YTD at December 31, 2025. Growth is ending per-share value ÷ starting value − 1.
+QTD and YTD NAV growth hold BTC, securities and FX prices constant at current marks;
 Strategy's liquidity stays at its disclosed USD value. These are not stock returns.
 
-**Ratios.** Net BTC amplification = BTC value ÷ NAV. Preferred/BTC = preferred
-claims ÷ BTC value. Their weekly changes use the prior edition's own prices,
-in multiples and percentage points respectively.
+**Ratios.** Amplification follows each issuer's own definition. Strategy: BTC
+value ÷ net BTC reserve (BTC + USD − debt − preferred), a multiple. Strive: its
+Amplification Ratio, (debt + preferred) ÷ BTC value, a percent. Preferred/BTC =
+preferred claims ÷ BTC value. Weekly changes use the prior edition's own prices.
 
 **Estimates.** ≈ includes rounded balances, reconstructed claims and Strategy's
 June 30 debt carryforward. Quotes can be newer than balances. Missing inputs
@@ -84,19 +87,22 @@ identified on the card. Average repurchase price is total gross repurchase cash
 divided by shares repurchased; it excludes issuance proceeds.
 
 **Weekly changes.** BTC/share and common-share changes compare the two dated
-balance snapshots. NAV/share growth values both weeks at the same current BTC,
-securities and FX prices, then computes current NAV/share ÷ prior NAV/share − 1.
-It includes all balance and share-count changes, not only financing.
+balance snapshots. Weekly NAV/share values each week at its own BTC, securities
+and FX prices, then computes current NAV/share ÷ prior NAV/share − 1. It carries
+the week's price moves together with financing and every other balance change.
 
-**Net BTC amplification** is BTC market value ÷ net treasury NAV. **Preferred/BTC**
-is preferred claims ÷ BTC market value. Their changes are an absolute multiple
-change and percentage-point change, respectively. They compare with the saved
-prior edition's own prices; the current-price card identifies that edition date
-in its footer. A higher amplification is not automatically better.
+**Amplification** follows each issuer's own definition. Strategy's **net BTC
+amplification** is BTC market value ÷ net BTC reserve (BTC + USD − debt −
+preferred), a multiple. Strive's **Amplification Ratio** is (debt + preferred) ÷
+BTC market value, a percent. **Preferred/BTC** is preferred claims ÷ BTC market
+value. Changes are an absolute multiple or percentage-point change against the
+saved prior edition's own prices; the current-price card identifies that edition
+date in its footer. A higher amplification is not automatically better.
 
 **QTD and YTD growth.** Ending BTC/share ÷ baseline BTC/share − 1; for NAV/share,
 use the same ratio after marking both portfolios at the current asset prices
-and FX. QTD starts June 30, 2026 and YTD starts December 31, 2025. Results end at
+and FX. QTD starts at the prior quarter's last reconciled balance and YTD starts
+December 31, 2025. Results end at
 the displayed balance dates, even when market quotes are newer. Keep each date's
 debt and contractual preferred claims. These are cumulative per-share growth
 measures, not stock returns, dividend yields, or annualized rates. They use a

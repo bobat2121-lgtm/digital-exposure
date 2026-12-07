@@ -156,3 +156,9 @@ class CompanyMetrics:
     prior_preferred_to_btc_pct: float | None
     preferred_capital_reported: bool = False
     weekly_btc_sales: float | None = None
+    # NAV/share now ÷ NAV/share at the prior balance, each at its own edition's prices: the week's
+    # price moves and capital-markets activity together. None when the prior NAV is not positive.
+    market_nav_change_pct: float | None = None
+    # Strive's own "Amplification Ratio": (debt + preferred) ÷ BTC value, in %, each week at its own prices.
+    credit_to_btc_pct: float | None = None
+    credit_to_btc_change_pp: float | None = None

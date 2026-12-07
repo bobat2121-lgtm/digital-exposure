@@ -225,6 +225,29 @@ class CurrentPriceTests(unittest.TestCase):
         self.assertEqual(current_prices.price_label(mstr), "pre-market 8:36 AM ET")
         self.assertEqual((strc["price"], strc["session"]), (160.01, "close"))  # preferreds never pre-market
 
+    def test_cnbc_time_without_milliseconds_is_read_and_a_bad_one_is_quoted(self):
+        session = datetime(2026, 12, 7, 18, 30, tzinfo=timezone.utc)
+        for stamp in ("2026-12-07T13:25:13.117-0500", "2026-12-07T13:25:13-0500", "2026-12-07T13:25:13-05:00"):
+            quote_ = current_prices.parse_cnbc_quote(cnbc_payload("MSTR", "65.10", stamp), "MSTR", session)
+            self.assertEqual((quote_["price"], quote_["session"]), (65.10, "regular"))
+            self.assertTrue(quote_["as_of"].startswith("2026-12-07T18:25:13"))
+        # The reason on the page's notice carries what CNBC sent.
+        with self.assertRaisesRegex(ValueError, r"CNBC quote time is malformed \('12/04/26'\)"):
+            current_prices.parse_cnbc_quote(cnbc_payload("STRC", "87.06", "12/04/26"), "STRC", session)
+        with self.assertRaisesRegex(ValueError, "CNBC quote time is malformed"):
+            current_prices.parse_cnbc_quote(cnbc_payload("STRC", "87.06", "2026-12-04T16:00:00"), "STRC", session)  # no zone
+
+    def test_cnbc_pre_market_trade_is_used_when_the_close_time_is_unreadable(self):
+        # Dec 7, 2026, before the open: Yahoo refused and CNBC's quote failed on its close timestamp, so the
+        # page kept saved MSTR and ASST quotes. Today's pre-market trade does not need that timestamp.
+        pre_open = datetime(2026, 12, 7, 13, 58, tzinfo=timezone.utc)
+        extended = {"type": "PRE_MKT", "last": "63.80", "last_time": "2026-12-07T08:57:00.438-0500"}
+        quote_ = current_prices.parse_cnbc_quote(cnbc_payload("MSTR", "79.52", None, extended), "MSTR", pre_open)
+        self.assertEqual((quote_["price"], quote_["session"]), (63.80, "pre-market"))
+        self.assertEqual(current_prices.price_label(quote_), "pre-market 8:57 AM ET")
+        with self.assertRaisesRegex(ValueError, "CNBC quote time is malformed"):  # a preferred has no pre-market price
+            current_prices.parse_cnbc_quote(cnbc_payload("STRC", "87.06", None), "STRC", pre_open)
+
     def test_a_failed_yahoo_request_tries_the_query2_mirror_once(self):
         requested = []
 

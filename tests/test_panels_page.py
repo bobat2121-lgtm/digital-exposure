@@ -87,6 +87,24 @@ class PanelsPageTests(TestCase):
         self.assertEqual(list(app.segmented_control[0].options), ["Bloomberg", "Broadsheet"])
         self.assertEqual(len(app.toggle), 0)
 
+    def test_a_long_idle_price_copy_waits_for_its_refresh(self):
+        # Dec 7, 2026: the first view after an idle morning showed 8:40 am stock quotes beside a live BTC price.
+        from report.current_prices import load_current_prices
+        old, fresh = load_current_prices(), {**load_current_prices(), "fetched_at": "later"}
+        calls = []
+
+        def live(name, *, block=False):
+            calls.append(block)
+            return (fresh, 2.0) if block else (old, panels_page.STALE_QUOTES + 1)
+
+        with patch.object(panels_page, "_live", side_effect=live):
+            value, notice = panels_page._prices()
+        self.assertEqual((calls, value["fetched_at"], notice), ([False, True], "later", ""))
+        # Still stale after the wait (the refresh failed or is slow): the saved copy, labelled.
+        with patch.object(panels_page, "_live", return_value=(old, panels_page.STALE_QUOTES + 1)):
+            value, notice = panels_page._prices()
+        self.assertTrue(notice.startswith("Saved quotes (price refresh unavailable"))
+
     def test_default_opens_monday_only(self):
         app = self.app()
         self.assert_report(app)

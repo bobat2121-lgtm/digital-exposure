@@ -105,7 +105,7 @@ def render_redesign_png(view: ReportView) -> bytes:
         canvas.right(f"BTC {view.btc_price} · {view.btc_timestamp}", WIDTH - MARGIN, subtitle_y, 19, color=MUTED, width=640)
     for index, company in enumerate(view.companies):
         _company(canvas, company, index, view.capital_period_label)
-    footer = "NAV growth at constant prices · ≈ estimates · Methodology on Streamlit"
+    footer = "QTD/YTD NAV growth at constant prices · ≈ estimates · Methodology on Streamlit"
     if view.comparison_note:
         footer += " · " + view.comparison_note
     _text(canvas, footer, MARGIN, 1093, WIDTH - 2 * MARGIN, size=17, color=MUTED, bottom=HEIGHT - 5)

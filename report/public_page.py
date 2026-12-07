@@ -36,7 +36,7 @@ def _company(c: CompanyView, period: str) -> str:
         _metric("Bitcoin per common share", c.bitcoin.value,
                 c.bitcoin.short_change or c.bitcoin.change, c.bitcoin.tone, featured=True)
         + _metric("NAV per common share", c.nav_per_share, c.nav_change.value, c.nav_change.tone)
-        + _metric("Net BTC amplification", c.amplification.value,
+        + _metric(c.amplification.label, c.amplification.value,
                   c.amplification.short_change or c.amplification.change)
         + _metric("Preferred / BTC", c.preferred_ratio.value,
                   c.preferred_ratio.short_change or c.preferred_ratio.change)
@@ -93,7 +93,7 @@ def render_public_report(view: ReportView) -> str:
           <span>{escape(view.report_time.replace('Updated ', 'Quotes updated ', 1))}</span></div>
       </header>
       <main class="credit-grid" aria-label="Strategy and Strive weekly capital report">{cards}</main>
-      <footer class="credit-footnote">≈ estimates · NAV growth at constant prices · {escape(view.comparison_note)}.</footer>
+      <footer class="credit-footnote">≈ estimates · QTD/YTD NAV growth at constant prices · {escape(view.comparison_note)}.</footer>
     </div>'''
 
 

@@ -223,7 +223,8 @@ class MondayPreviewTests(unittest.TestCase):
         ratio = (current.debt_principal + current.preferred_claims) / bitcoin
         self.assertAlmostEqual(asst.amplification_pct, ratio * 100)
         self.assertAlmostEqual(asst.amplification_x, 1 + ratio)
-        self.assertEqual(monday_preview._amplification(asst)[0], f"{ratio * 100:.0f}%")  # 1.51× reads 51%
+        self.assertEqual(monday_preview._amplification(asst)[0], f"{ratio * 100:.0f}%")  # as Strive states it
+        self.assertTrue(monday_preview._amplification(asst)[1].endswith(" pp"))
         # Same SATA notional as Strive's dashboard, so at its BTC value the ratio is Strive's own figure.
         dashboard = offline_extras()["strive"]["dashboard_amplification"]
         self.assertEqual(current.preferred_claims, dashboard["sata_notional"])
@@ -233,30 +234,50 @@ class MondayPreviewTests(unittest.TestCase):
         strategy = self.preview.extras["MSTR"]
         kpi = offline_extras()["strategy"]["btc"]["amplification"]
         self.assertAlmostEqual(strategy.amplification_x, kpi)
-        self.assertEqual(monday_preview._amplification(strategy)[0], f"{(kpi - 1) * 100:.0f}%")
-        self.assertTrue(monday_preview._amplification(strategy)[1].endswith(" pp"))
+        self.assertEqual(monday_preview._amplification(strategy)[0], f"{kpi:.2f}×")  # as Strategy states it
+        self.assertTrue(monday_preview._amplification(strategy)[1].endswith("×"))
 
     def test_funding_splits_into_bitcoin_and_dividends(self):
         strategy = self.preview.extras["MSTR"]
-        # Sep 14–20: $0 common, −$174.0m STRC, cash and reserve fell $310m.
-        self.assertEqual(strategy.liquid_change, -310_000_000)
-        self.assertAlmostEqual(strategy.net_funding, 0 - 174_000_000 + 310_000_000)
-        # The 8-K: 950 BTC for $75.7m; $57.4m of dividends and interest (the rest is balance rounding).
+        # Sep 14–20: $0 common, −$174.0m STRC; the reported balances fell $310m, the USD Reserve rounded to $0.01B.
+        # The 8-K: 950 BTC for $75.7m and $57.4m of dividends and interest. That is within the rounding of
+        # the balance change ($60.3m left), so Dividends is the 8-K's figure and the cash drawn follows it.
         self.assertEqual(strategy.btc_cost, 75_700_000)
         self.assertEqual(strategy.stated_dividends, 57_400_000)
-        self.assertAlmostEqual(strategy.dividends, 136_000_000 - 75_700_000)
+        self.assertTrue(strategy.dividends_stated)
+        self.assertAlmostEqual(strategy.dividends, 57_400_000)
+        self.assertAlmostEqual(strategy.liquid_change, -(174_000_000 + 75_700_000 + 57_400_000))
+        self.assertAlmostEqual(strategy.net_funding, 0 - 174_000_000 + 307_100_000)
+        self.assertFalse(self.preview.extras["ASST"].dividends_stated)
         for extra in self.preview.extras.values():
             self.assertAlmostEqual(extra.btc_cost + extra.dividends, extra.net_funding)
             self.assertFalse(extra.btc_cost_source.startswith("estimate"), extra.ticker)
+
+    def test_strive_cash_change_ignores_a_move_in_the_strc_price(self):
+        # Dec 7, 2026: STRC's value fell $6.0m with no shares sold, and the waterfall read it as cash spent on
+        # dividends. Only cash, and STRC shares bought or sold at the current price, count.
+        from dataclasses import replace
+        company = next(c for c in self.report.companies if c.ticker == "ASST")
+        shares_value = company.prior_securities_at_current_prices
+        self.assertIsNotNone(shares_value)
+        cash_only = company.current.cash - company.prior.cash
+        marked_down = replace(company, prior=replace(company.prior, marketable_securities=shares_value + 6_000_000),
+                              current=replace(company.current, marketable_securities=shares_value))
+        report = replace(self.report, companies=tuple(marked_down if c.ticker == "ASST" else c for c in self.report.companies))
+        strive = monday_preview.build_preview(report, self.prices, FEED, offline_extras()).extras["ASST"]
+        self.assertAlmostEqual(strive.liquid_change, cash_only)
+        self.assertAlmostEqual(strive.dividends, strive.raised - cash_only - strive.btc_cost)
 
     def test_footnote_gives_the_gap_to_the_8k_dividends_and_why(self):
         # Oct 5, 2026: $142.5m stated, $117.3m Dividends; $22.2m of buybacks were paid from interest earned.
         from dataclasses import replace
         note = monday_preview._stated_dividends_note(
-            replace(self.preview.extras["MSTR"], stated_dividends=142_500_000, dividends=117_300_000))
+            replace(self.preview.extras["MSTR"], stated_dividends=142_500_000, dividends=117_300_000, dividends_stated=False))
         self.assertIn("$142.5m, $25.2m more than Dividends", note)
         self.assertIn("interest earned on cash", note)
         self.assertNotIn("the difference is rounding", " ".join(monday_preview.notes(self.preview)))
+        # Within the Reserve's rounding the 8-K's figure is shown, and the note says so.
+        self.assertIn("is the 8-K's figure", monday_preview._stated_dividends_note(self.preview.extras["MSTR"]))
 
     def test_filed_bitcoin_cost_wins_over_the_transcribed_history(self):
         company = next(c for c in self.report.companies if c.ticker == "MSTR")
@@ -323,7 +344,7 @@ class MondayPreviewTests(unittest.TestCase):
         self.assertAlmostEqual(strive.average_cost, strive.cost_basis / 26_355.180562789996, places=6)
 
     def test_waterfall_labels_cash_by_direction(self):
-        # Strategy drew $310m of cash; Strive kept $25.3m of its raise as cash.
+        # Strategy drew $307.1m of cash; Strive kept $25.3m of its raise as cash.
         self.assertEqual(monday_preview.cash_step_label(self.preview.extras["MSTR"]), "FROM CASH")
         self.assertEqual(monday_preview.cash_step_label(self.preview.extras["ASST"]), "TO CASH")
 
@@ -331,7 +352,7 @@ class MondayPreviewTests(unittest.TestCase):
         # Each flow once, with its direction; the two sides add up to the same total.
         flows = {t: monday_preview.funding_flows(e) for t, e in self.preview.extras.items()}
         money_in, money_out = flows["MSTR"]
-        self.assertEqual([(label, round(amount)) for label, amount, _ in money_in], [("FROM CASH", 310_000_000)])
+        self.assertEqual([(label, round(amount)) for label, amount, _ in money_in], [("FROM CASH", 307_100_000)])
         self.assertEqual([label for label, _, _ in money_out], ["STRC BUYBACK", "BTC", "Dividends"])
         self.assertEqual(round(money_out[0][1]), 174_000_000)  # the buyback is money out, not a negative raise
         money_in, money_out = flows["ASST"]

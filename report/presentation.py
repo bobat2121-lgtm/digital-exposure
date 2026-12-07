@@ -174,7 +174,11 @@ def company_view(c: Company, m: CompanyMetrics, *, historical: bool = False,
         estimated = c.preferred_claims_estimated if claims_only else c.valuation_estimated
         return f"≈{display}" if estimated and value is not None and isfinite(value) and display != "N/M" else display
 
-    nav_change = m.constant_price_nav_change_pct
+    # Weekly NAV/share change at each week's own prices (owner's decision, Dec 7, 2026): BTC's move and
+    # the week's capital-markets activity together. Growth rows (4-week, QTD, YTD) stay at constant prices.
+    nav_change = m.market_nav_change_pct
+    nav_change_text = ("N/M" if nav_change is None and m.prior_net_nav is not None and m.prior_net_nav <= 0
+                       else number(nav_change, suffix="%", signed=True))
     amplification_comparison = f"vs {prior_comparison_date}" if prior_comparison_date else "vs last Monday"
     preferred_comparison = f"vs {prior_comparison_date}" if prior_comparison_date else "WoW"
     amp_delta = number(m.amplification_change, 2, suffix="×", signed=True)
@@ -194,6 +198,19 @@ def company_view(c: Company, m: CompanyMetrics, *, historical: bool = False,
     else:
         preferred_overline = "Net preferred capital · estimated, before fees" if not m.preferred_fees_supplied else "Net preferred capital · estimated, less supplied fees"
     common_label = "Net common capital (est.)" if m.common_capital_estimated else "Net common capital"
+    # Each issuer's own amplification (owner's decision, Dec 7, 2026). Strategy: BTC reserve ÷ net BTC
+    # reserve, a multiple. Strive: its "Amplification Ratio", (debt + preferred) ÷ BTC value, a percent.
+    if c.ticker == "ASST":
+        credit_change = valuation(m.credit_to_btc_change_pp, number(m.credit_to_btc_change_pp, suffix=" pp", signed=True), claims_only=True)
+        amplification = MetricView("Amplification ratio", valuation(m.credit_to_btc_pct, number(m.credit_to_btc_pct, suffix="%"), claims_only=True),
+                                   (),
+                                   "Claims unverified" if historical and m.credit_to_btc_pct is None else f"{credit_change} {amplification_comparison}",
+                                   short_change=credit_change)
+    else:
+        amplification = MetricView("Net BTC amplification", valuation(m.net_btc_amplification, ratio(m.net_btc_amplification, m.net_nav)),
+                                   (),
+                                   "NAV inputs unverified" if historical and m.net_btc_amplification is None else f"{valuation(m.amplification_change, amp_delta)} {amplification_comparison}",
+                                   short_change=valuation(m.amplification_change, amp_delta))
     return CompanyView(
         name=c.name, ticker=c.ticker, logo=c.name.lower(),
         stock_price=number(c.stock_price, prefix="$"), quote_session=c.quote_session,
@@ -215,14 +232,11 @@ def company_view(c: Company, m: CompanyMetrics, *, historical: bool = False,
                            "Weekly change unavailable" if historical and m.sats_change_pct is None else f"{number(m.sats_change_pct, suffix='%', signed=True)} per share WoW",
                            tone="positive" if m.sats_change_pct is not None and m.sats_change_pct > 0 else "negative" if m.sats_change_pct is not None and m.sats_change_pct < 0 else "neutral",
                            short_change=number(m.sats_change_pct, suffix='%', signed=True)),
-        nav_change=MetricView("Reported-week NAV/share" if prior_comparison_date else "Weekly NAV/share change", valuation(nav_change, number(nav_change, suffix="%", signed=True)),
-                              ("At constant market prices", "Historical debt / liquidation claims not verified") if historical and nav_change is None else ("At constant market prices", "Includes financing and other balance changes"),
+        nav_change=MetricView("Reported-week NAV/share" if prior_comparison_date else "Weekly NAV/share change", valuation(nav_change, nav_change_text),
+                              ("At each week's own prices", "Historical debt / liquidation claims not verified") if historical and nav_change is None and nav_change_text != "N/M" else ("At each week's own prices", "Price moves, financing and other balance changes"),
                               tone="positive" if nav_change is not None and nav_change > 0 else "negative" if nav_change is not None and nav_change < 0 else "neutral",
-                              post_details=("Historical debt / liquidation claims not verified",) if historical and nav_change is None else ("At constant market prices",) if historical else ("At constant prices · financing + other balance changes",)),
-        amplification=MetricView("Net BTC amplification", valuation(m.net_btc_amplification, ratio(m.net_btc_amplification, m.net_nav)),
-                                 (),
-                                 "NAV inputs unverified" if historical and m.net_btc_amplification is None else f"{valuation(m.amplification_change, amp_delta)} {amplification_comparison}",
-                                 short_change=valuation(m.amplification_change, amp_delta)),
+                              post_details=("Historical debt / liquidation claims not verified",) if historical and nav_change is None and nav_change_text != "N/M" else ("At each week's own prices",) if historical else ("At each week's own prices · price moves + financing",)),
+        amplification=amplification,
         preferred_ratio=MetricView("Preferred / BTC", valuation(m.preferred_to_btc_pct, number(m.preferred_to_btc_pct, suffix="%"), claims_only=True),
                                    change="Claims unverified" if historical and m.preferred_to_btc_pct is None else f"{valuation(m.preferred_to_btc_change_pp, number(m.preferred_to_btc_change_pp, suffix=' pp', signed=True), claims_only=True)} {preferred_comparison}",
                                    short_change=valuation(m.preferred_to_btc_change_pp, number(m.preferred_to_btc_change_pp, suffix=' pp', signed=True), claims_only=True)),
@@ -275,7 +289,7 @@ def build_report_view(report: Report, *, prices: dict | None = None) -> ReportVi
         btc_price=number(report.current_btc_price, 0, prefix="$"),
         btc_timestamp=report.btc_quote_timestamp,
         companies=tuple(companies),
-        comparison_note=f"Market-ratio changes vs {report.prior_comparison_date}" if report.prior_comparison_date else "",
+        comparison_note=f"Weekly NAV and ratio changes at each week's prices, vs {report.prior_comparison_date}" if report.prior_comparison_date else "",
         **metadata,
     )
 

@@ -131,9 +131,9 @@ class HistoricalReplayTests(unittest.TestCase):
         # Independent reconciliation of the dated balances and claim schedules.
         expected = (
             (51_308_702_873.50, 122.02325153097748, -0.09440342137476687,
-             "≈$122.02", "≈−0.09%"),
+             "≈$122.02", "≈−1.01%"),
             (1_140_927_686.70, 12.233500392494006, 2.6726346949653923,
-             "≈$12.23", "≈+2.67%"),
+             "≈$12.23", "≈+1.59%"),
         )
         for company, view, values in zip(self.report.companies, self.view.companies, expected):
             with self.subTest(company=company.ticker):
@@ -146,7 +146,11 @@ class HistoricalReplayTests(unittest.TestCase):
                               "preferred_to_btc_pct"):
                     self.assertIsNotNone(getattr(metrics, field), field)
                 self.assertEqual(view.nav_per_share, values[3])
+                # The card's weekly change is at each week's own prices; the constant-price figure above
+                # stays the model's accretion measure.
                 self.assertEqual(view.nav_change.value, values[4])
+                self.assertAlmostEqual(metrics.market_nav_change_pct,
+                                       (metrics.nav_per_share / metrics.prior_nav_per_share - 1) * 100)
                 self.assertTrue(company.valuation_estimated)
                 self.assertTrue(company.preferred_claims_estimated)
                 for display in (view.nav_per_share, view.price_to_nav, view.nav_change.value,
@@ -291,7 +295,7 @@ class HistoricalReplayTests(unittest.TestCase):
                 for required in ("+$602.8m", "−$151.8m", "+$76.9m", "+$80.3m",
                                  "3,579,147", "$21.49", "PRIOR CLOSE", "803,099",
                                  "$100", "SATA capital", "$97.48",
-                                 "≈$122.02", "≈$12.23", "≈−0.09%", "≈+2.67%",
+                                 "≈$122.02", "≈$12.23", "≈−1.01%", "≈+1.59%",
                                  "PRICE / BASIC NAV"):
                     self.assertIn(required, text)
                 for company in self.view.companies:

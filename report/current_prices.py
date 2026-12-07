@@ -196,39 +196,59 @@ def _cnbc_number(value) -> float:
 
 
 def _cnbc_time(value) -> datetime:
-    try:
-        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f%z")
-    except (TypeError, ValueError) as exc:
-        raise ValueError("CNBC quote time is malformed") from exc
+    """CNBC's observation time. Its usual form is 2026-12-07T13:25:13.117-0500; a value without
+    milliseconds or with a colon in the offset is read too. The message carries what CNBC sent, so
+    the page's saved-quote notice shows it (Dec 7, 2026: "malformed" before the open, value unseen)."""
+    if isinstance(value, str):
+        text = value.strip()
+        for layout in ("%Y-%m-%dT%H:%M:%S.%f%z", "%Y-%m-%dT%H:%M:%S%z"):
+            try:
+                return datetime.strptime(text, layout)
+            except ValueError:
+                pass
+        try:
+            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            parsed = None
+        if parsed is not None and parsed.tzinfo is not None and parsed.utcoffset() is not None:
+            return parsed
+    raise ValueError(f"CNBC quote time is malformed ({str(value)[:40]!r})")
 
 
 def parse_cnbc_quote(payload: dict, symbol: str, now: datetime) -> dict:
     """CNBC's real-time quote, labelled by session like Yahoo's. For MSTR and ASST before the open, its
-    pre-market trade from today stands in for the close, as Yahoo's 1-minute bars do."""
+    pre-market trade from today stands in for the close, as Yahoo's 1-minute bars do; that trade is
+    used even when the close's own timestamp cannot be read."""
     now = _now(now)
     try:
         rows = payload["FormattedQuoteResult"]["FormattedQuote"]
         row = next(row for row in rows if isinstance(row, dict) and row.get("symbol") == CNBC_SYMBOLS[symbol])
     except (KeyError, TypeError, StopIteration) as exc:
         raise ValueError(f"Malformed CNBC quote for {symbol}") from exc
-    price = _positive_number(_cnbc_number(row.get("last")), f"{symbol} price")
-    observed = _cnbc_time(row.get("last_time")).astimezone(timezone.utc)
-    if observed > now + FUTURE_TOLERANCE:
-        raise ValueError("Quote timestamp is in the future")
     session = market_session(now)
-    quote_ = {"symbol": symbol, "price": price, "as_of": observed.isoformat(),
-              "session": "regular" if session == "regular" else "close", "source_url": CNBC_URLS[symbol]}
+    pre_market = None
     extended = row.get("ExtendedMktQuote") or {}
-    if session == "pre-market" and symbol in EXTENDED and extended.get("type") == "PRE_MKT":
+    if session == "pre-market" and symbol in EXTENDED and isinstance(extended, dict) and extended.get("type") == "PRE_MKT":
         try:
             stamp = _cnbc_time(extended.get("last_time")).astimezone(timezone.utc)
             last = _positive_number(_cnbc_number(extended.get("last")), f"{symbol} pre-market price")
         except ValueError:
-            return quote_  # no usable pre-market trade: the close stands
+            stamp = None  # no usable pre-market trade: the close stands
         start = datetime.combine(now.astimezone(NEW_YORK).date(), time(4), NEW_YORK)
-        if start <= stamp <= now + FUTURE_TOLERANCE:
-            quote_.update(price=last, as_of=stamp.isoformat(), session="pre-market")
-    return quote_
+        if stamp is not None and start <= stamp <= now + FUTURE_TOLERANCE:
+            pre_market = {"symbol": symbol, "price": last, "as_of": stamp.isoformat(), "session": "pre-market",
+                          "source_url": CNBC_URLS[symbol]}
+    try:
+        price = _positive_number(_cnbc_number(row.get("last")), f"{symbol} price")
+        observed = _cnbc_time(row.get("last_time")).astimezone(timezone.utc)
+    except ValueError:
+        if pre_market is not None:
+            return pre_market
+        raise
+    if observed > now + FUTURE_TOLERANCE:
+        raise ValueError("Quote timestamp is in the future")
+    return pre_market or {"symbol": symbol, "price": price, "as_of": observed.isoformat(),
+                          "session": "regular" if session == "regular" else "close", "source_url": CNBC_URLS[symbol]}
 
 
 def parse_btc_quote(payload: dict, now: datetime) -> dict:

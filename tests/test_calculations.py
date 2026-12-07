@@ -502,12 +502,45 @@ class CalculationTests(unittest.TestCase):
         self.assertEqual(number(-0.004, 2, suffix="×", signed=True), "0.00×")
         self.assertEqual(number(-0.0, 2, suffix="×", signed=True), "0.00×")
         self.assertEqual(number(-0.006, 2, suffix="×", signed=True), "−0.01×")
-        metrics = self.metrics(self.strive)
+        # Strategy's amplification is a multiple; the fixture's Strive balances give a delta under 0.005×.
+        company = replace(self.strive, ticker="MSTR")
+        metrics = self.metrics(company)
         original_delta = metrics.amplification_change
         self.assertNotEqual(original_delta, round(original_delta, 2))
-        view = company_view(self.strive, metrics)
+        view = company_view(company, metrics)
         self.assertEqual(view.amplification.change, "0.00× vs last Monday")
         self.assertEqual(metrics.amplification_change, original_delta)
+
+    def test_each_issuer_uses_its_own_amplification_definition(self):
+        # Strategy: BTC value ÷ net BTC reserve, a multiple. Strive: (debt + preferred) ÷ BTC value, a percent.
+        strategy, strive = self.metrics(self.strategy), self.metrics(self.strive)
+        view = company_view(self.strategy, strategy)
+        self.assertEqual(view.amplification.label, "Net BTC amplification")
+        self.assertEqual(view.amplification.value, f"{strategy.btc_value / strategy.net_nav:.2f}×")
+        current = self.strive.current
+        expected = (current.debt_principal + current.preferred_claims) / strive.btc_value * 100
+        self.assertAlmostEqual(strive.credit_to_btc_pct, expected)
+        view = company_view(self.strive, strive)
+        self.assertEqual(view.amplification.label, "Amplification ratio")
+        self.assertEqual(view.amplification.value, f"{expected:.2f}%")
+        self.assertTrue(view.amplification.change.endswith(" pp vs last Monday"))
+
+    def test_weekly_nav_change_uses_each_weeks_own_prices(self):
+        # BTC fell by half with unchanged balances: the weekly NAV/share change shows it; the
+        # constant-price measure (still used for QTD and YTD growth) shows no change.
+        snapshot = Snapshot(100.0, 10.0, 0.0, 0.0, 0.0, 20.0)
+        company = replace(self.strategy, current=snapshot, prior=snapshot,
+                          prior_liquid_assets_at_current_prices=None, prior_preferred_claims_at_current_prices=None)
+        metrics = calculate_company(company, 1.0, 2.0)
+        self.assertEqual(metrics.constant_price_nav_change_pct, 0.0)
+        self.assertAlmostEqual(metrics.market_nav_change_pct, ((100 - 20) / (200 - 20) - 1) * 100)
+        view = company_view(company, metrics)
+        self.assertEqual(view.nav_change.value, "−55.56%")
+        self.assertEqual(view.nav_change.tone, "negative")
+        self.assertIn("At each week's own prices", view.nav_change.details)
+        # A prior NAV at or below zero has no meaningful percentage change.
+        underwater = replace(company, prior=Snapshot(100.0, 10.0, 0.0, 0.0, 0.0, 250.0))
+        self.assertEqual(company_view(underwater, calculate_company(underwater, 1.0, 2.0)).nav_change.value, "N/M")
 
     def test_presentation_distinguishes_nonpositive_nav_from_missing_inputs(self):
         zero_nav = Snapshot(100.0, 10.0, 0.0, 0.0, 0.0, 100.0)
@@ -529,7 +562,8 @@ class CalculationTests(unittest.TestCase):
         self.assertEqual(strategy.preferred_ratio.change, "−0.93 pp WoW")
         self.assertEqual(strive.common.value, "+$99.0m")
         self.assertEqual(strive.preferred.value, "+$80.0m")
-        self.assertEqual(strive.amplification.change, "0.00× vs last Monday")
+        self.assertEqual(strive.amplification.label, "Amplification ratio")
+        self.assertEqual(strive.amplification.change, "−0.69 pp vs last Monday")
         self.assertIn("Bitcoin Bought: Not disclosed · Bitcoin Sold: Not disclosed", strive.bitcoin.details)
 
 

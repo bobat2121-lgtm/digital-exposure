@@ -117,8 +117,18 @@ def audit_monday(report, monday, extras, rows, now):
                     detail="BTC price timing differs; a gap over 1 pp means different SATA shares or BTC held")
         raised = (e.common_capital or 0) + (e.preferred_capital or 0)
         compare("monday", f"{t}.raised", f"{t} raised = common + preferred", e.raised, raised, 1, source="ATM common + preferred")
-        compare("monday", f"{t}.cash_change", f"{t} cash change", e.liquid_change, liquid - liquid_assets(prior), 1,
-                source="liquid assets this week − last week")
+        if t == "ASST" and prior.cash is not None and company.prior_securities_at_current_prices is not None:
+            compare("monday", f"{t}.cash_change", f"{t} cash change", e.liquid_change,
+                    liquid - (prior.cash + company.prior_securities_at_current_prices), 1,
+                    source="cash this week − last week, plus STRC shares bought or sold at the current price",
+                    detail="a move in STRC's price is not cash")
+        elif e.dividends_stated:
+            compare("monday", f"{t}.cash_change", f"{t} cash change vs reported balances", e.liquid_change,
+                    liquid - liquid_assets(prior), monday_preview.RESERVE_ROUNDING, source="liquid assets this week − last week",
+                    detail="follows the 8-K's stated dividends; the USD Reserve balance is rounded to $0.01B")
+        else:
+            compare("monday", f"{t}.cash_change", f"{t} cash change", e.liquid_change, liquid - liquid_assets(prior), 1,
+                    source="liquid assets this week − last week")
         compare("monday", f"{t}.funding", f"{t} funding = raised − cash change", e.net_funding, raised - e.liquid_change, 1,
                 source="waterfall arithmetic")
         if e.btc_cost is None:
@@ -139,7 +149,8 @@ def audit_monday(report, monday, extras, rows, now):
         if t == "MSTR" and e.stated_dividends is not None and e.dividends is not None:
             compare("monday", "MSTR.divs_8k", "MSTR Dividends vs 8-K dividends + interest", e.dividends, e.stated_dividends, 20e6,
                     warn_only=True, source="8-K: USD Reserve used for dividends and interest",
-                    detail="Dividends is net of interest earned on cash and the 8-K's $0.01B rounding (up to ~$20m)")
+                    detail="the 8-K's figure" if e.dividends_stated else
+                    "Dividends is net of interest earned on cash and the 8-K's $0.01B rounding (up to ~$20m)")
         if t == "MSTR":
             annual = number(strategy_btc.get("totalAnnualDividends"))
             compare("monday", "MSTR.btc_kpi", "MSTR BTC held vs strategy.com", cur.btc_holdings, number(strategy_btc.get("btcHoldings")),

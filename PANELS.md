@@ -190,11 +190,17 @@ then what it did per share.
       else `data/strategy-weekly-8k.json`). Strive's is its dashboard's purchase
       cost for the same dates. If neither exists, BTC bought × the week's average
       close is used and the audit flags it.
-    - When Strategy's 8-K states its dividends and interest (Sep 14–20: $57.4m),
-      the footnote shows it and the gap to Dividends. Dividends is what the week's cash
-      change leaves, so it is net of interest earned on cash as well as the 8-K's
-      $0.01B rounding (Sep 28–Oct 4: $142.5m stated, $117.3m Dividends, after $22.2m of
+    - When Strategy's 8-K states its dividends and interest (Sep 14–20: $57.4m)
+      and the reported balances agree with it within their rounding ($10m: the USD
+      Reserve is rounded to $0.01B), **Dividends is the 8-K's figure** and FROM CASH
+      follows it, so no rounding difference is shown (owner's decision, Dec 7, 2026;
+      Nov 30–Dec 6: $17.2m stated, where the rounded balances left $10.0m). A larger
+      gap is real: Dividends stays what the week's cash change leaves and the footnote
+      gives the gap (Sep 28–Oct 4: $142.5m stated, $117.3m Dividends, after $22.2m of
       STRC buybacks were funded with interest earned).
+    - Strive's cash change is cash only, plus any STRC shares it bought or sold at
+      the current price. A move in STRC's price is not cash (Dec 7, 2026: a $6.0m
+      fall in the STRC stake's value had read as $11.3m of Dividends; $5.4m was paid).
   - **B · Ledger:** common ATM + preferred ATM = raised, as a short statement, with
     cash below.
   - **A · Headline:** common ATM and preferred ATM as two large tiles, then one
@@ -204,14 +210,17 @@ then what it did per share.
   shows its makeup: Strategy's "$5.04B reserve + $1.05B USD cash", and Strive's
   "$229.6m cash + $49.7m STRC" (the STRC it holds).
 - **Per share:** BTC/share, NAV/share, amplification and shares, each with its
-  weekly change. Amplification uses each issuer's own formula and is shown as a
-  percent above 1×, (× − 1) × 100, so 1.51× reads 51%; its weekly change is in
-  percentage points (pp):
-  - Strategy: BTC reserve ÷ net BTC reserve (BTC + USD − debt − preferred),
-    strategy.com's `amplification` KPI since Jul 23, 2026 (about 1.25×, shown as 25%).
-  - Strive: (debt + preferred notional) ÷ BTC value, the "Amplification Ratio" on Strive's
-    treasury dashboard (about 50.5%, shown as 51%). The audit checks it against
-    Strive's dashboard figure.
+  weekly change. **NAV/share's weekly change values each week at its own prices**
+  (owner's decision, Dec 7, 2026), so it carries BTC's move as well as the week's
+  capital-markets activity; the 4-week, QTD and YTD growth rows stay at constant
+  prices. Amplification uses each issuer's own formula, shown as that issuer
+  states it (owner's decision, Dec 7, 2026):
+  - Strategy: BTC reserve ÷ net BTC reserve (BTC + USD − debt − preferred), a
+    multiple, strategy.com's `amplification` KPI since Jul 23, 2026 (about 1.53×);
+    its weekly change is in ×.
+  - Strive: (debt + preferred notional) ÷ BTC value, a percent, the "Amplification
+    Ratio" on Strive's treasury dashboard (about 102%); its weekly change is in
+    percentage points (pp). The audit checks it against Strive's dashboard figure.
 
   The two measure different things and are not comparable.
 
