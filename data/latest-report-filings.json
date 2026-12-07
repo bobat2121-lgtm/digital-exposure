@@ -7,6 +7,182 @@
       "ticker": "MSTR",
       "issuer": "Strategy",
       "cik": "0001050446",
+      "accession": "0001193125-26-488929",
+      "form": "8-K",
+      "filedDate": "2026-12-07",
+      "reportDate": "2026-12-07",
+      "acceptedAt": "2026-12-07T13:00:16.000Z",
+      "firstSeenAt": "2026-12-07T13:00:59.938Z",
+      "documentFetchedAt": "2026-12-07T13:01:00.029Z",
+      "primaryDocumentUrl": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm",
+      "documents": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm",
+          "fetchedAt": "2026-12-07T13:01:00.029Z",
+          "sha256": "4c73dc8ac39bac86c249dc87e2133df97f0ef7ca924cf6f0605f2f8a1281b2dd"
+        }
+      ],
+      "status": "ready_for_review",
+      "baseline": false,
+      "extracted": {
+        "parserVersion": "sec-weekly-v5",
+        "periodStart": "2026-11-30",
+        "periodEnd": "2026-12-06",
+        "priorBalanceDate": null,
+        "balanceDate": "2026-12-06",
+        "facts": {
+          "weekly_btc_purchases": 500,
+          "btc_holdings": 853000,
+          "weekly_btc_cost_usd": 24100000,
+          "btc_cost_basis_usd": 64320000000,
+          "btc_average_cost_usd": 75409,
+          "usd_reserve_usd": 3700000000,
+          "usd_cash_usd": 813500000,
+          "usd_reserve_dividends_interest_usd": 17200000,
+          "common_issued_shares": 4371371,
+          "common_issuance_proceeds_usd": 319700000,
+          "common_repurchased_shares": 0,
+          "common_repurchases_cash_usd": 0
+        },
+        "priorFacts": {},
+        "securities": {
+          "STRF": {
+            "issuedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchasedShares": 0,
+            "repurchaseCashUsd": 0
+          },
+          "STRC": {
+            "issuedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchasedShares": 3033157,
+            "repurchaseCashUsd": 292700000
+          },
+          "STRK": {
+            "issuedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchasedShares": 0,
+            "repurchaseCashUsd": 0
+          },
+          "STRD": {
+            "issuedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchasedShares": 0,
+            "repurchaseCashUsd": 0
+          },
+          "MSTR": {
+            "issuedShares": 4371371,
+            "netIssuanceProceedsUsd": 319700000,
+            "repurchasedShares": 0,
+            "repurchaseCashUsd": 0
+          }
+        },
+        "missing": [],
+        "issues": [],
+        "extractionValidated": true
+      },
+      "attempts": 1,
+      "nextDocumentAttemptAt": 0,
+      "error": null,
+      "manualReview": {
+        "reviewedAt": "2026-12-07T13:40:46.477200+00:00",
+        "balanceSource": "SEC 8-K; basic shares rolled forward automatically",
+        "reported_weekly_average_btc_price_usd": 48270,
+        "basis": "USD Reserve $3.70B (after $17.2m of preferred dividends) and USD Cash $813.5m; combined $4.51B (USD Cash +$2.9m). MSTR ATM: 4,371,371 shares for $319.7m net, which funded both the 500 BTC ($24.1m, $48,270 average) and the 3,033,157-share STRC repurchase ($292.7m)."
+      }
+    },
+    {
+      "ticker": "ASST",
+      "issuer": "Strive",
+      "cik": "0001920406",
+      "accession": "0001628280-26-077537",
+      "form": "8-K",
+      "filedDate": "2026-12-07",
+      "reportDate": "2026-12-07",
+      "acceptedAt": "2026-12-07T12:59:30.000Z",
+      "firstSeenAt": "2026-12-07T13:01:00.603Z",
+      "documentFetchedAt": "2026-12-07T13:01:00.638Z",
+      "primaryDocumentUrl": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026077537/asst-20261207.htm",
+      "documents": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026077537/asst-20261207.htm",
+          "fetchedAt": "2026-12-07T13:01:00.638Z",
+          "sha256": "65c0d9ebee31738c8c1b11f8124e7b7a2c7cc8f4cf68dbad4afce8ff821bb171"
+        }
+      ],
+      "status": "ready_for_review",
+      "baseline": false,
+      "extracted": {
+        "parserVersion": "sec-weekly-v5",
+        "periodStart": "2026-11-28",
+        "periodEnd": "2026-12-04",
+        "priorBalanceDate": "2026-11-27",
+        "balanceDate": "2026-12-04",
+        "facts": {
+          "weekly_btc_purchases": 90,
+          "cash_and_equivalents_usd": 454200000,
+          "held_strc_fair_value_usd": 43965000,
+          "held_strc_shares": 505000,
+          "btc_holdings": 43542,
+          "common_shares_class_a": 119673110,
+          "common_shares_class_b": 8180825,
+          "effective_common_shares": 127853935,
+          "net_common_shares_change": 157300,
+          "options": 781065,
+          "unvested_employee_awards": 1932252,
+          "assumed_diluted_shares": 130567252,
+          "sata_shares": 14030176,
+          "net_sata_shares_change": 0,
+          "weekly_btc_cost_usd": 4607771,
+          "sats_shares": 7177904,
+          "net_sats_shares_change": 4066,
+          "preferred_notional_usd": 2120808000,
+          "annual_preferred_dividends_usd": 293568392
+        },
+        "priorFacts": {
+          "cash_and_equivalents_usd": 461800000,
+          "held_strc_fair_value_usd": 49945000,
+          "held_strc_shares": 505000,
+          "btc_holdings": 43452,
+          "common_shares_class_a": 118498528,
+          "common_shares_class_b": 9198107,
+          "effective_common_shares": 127696635,
+          "options": 781065,
+          "unvested_employee_awards": 1932252,
+          "assumed_diluted_shares": 130409952,
+          "sata_shares": 14030176,
+          "sats_shares": 7173838,
+          "preferred_notional_usd": 2120401400,
+          "annual_preferred_dividends_usd": 289999858,
+          "weekly_btc_cost_usd": 3000000
+        },
+        "securities": {
+          "SATS": {
+            "issuedShares": 4066,
+            "repurchasedShares": 0,
+            "netIssuanceProceedsUsd": 369000,
+            "repurchaseCashUsd": 0,
+            "proceedsBasis": "gross, before sales agent commissions"
+          }
+        },
+        "missing": [],
+        "issues": [],
+        "extractionValidated": true
+      },
+      "attempts": 1,
+      "nextDocumentAttemptAt": 0,
+      "error": null,
+      "manualReview": {
+        "reviewedAt": "2026-12-07T13:40:46.477200+00:00",
+        "balanceSource": "SEC 8-K, checked against issuer dashboard",
+        "reported_weekly_average_btc_price_usd": 51050,
+        "basis": "The collector marked the filing partial because the 8-K's purchase sentence covers Nov 28-Dec 6 while its balance table is dated Dec 4. The 90 bitcoin are already in the Dec 4 balance (43,452 to 43,542), the ATM table runs 4pm Nov 27 to 4pm Dec 4, and the issuer dashboard dates the purchase Dec 4 (90.26 BTC, $4,607,771), so the activity period is Nov 28-Dec 4. The further 667.85 BTC (~$30.0m, $44,920 average) were bought after that week's close, are dated Dec 5 on the dashboard and settle Dec 7: they are not in the Dec 4 balance and belong to next week's edition. SATS row in the primary 8-K: 7,173,838 prior and 7,177,904 current shares (+4,066), omitted by the collector; the ATM table reports $369 thousand gross proceeds before sales agent commissions, used as reported. Common: 1,017,282 Class B shares converted to Class A; effective shares rise 157,300 (127,696,635 to 127,853,935, matching the dashboard). The ATM table's Class A line (2,421,749 shares for $2,422 thousand) does not agree with the balance table's +157,300 effective shares and is not used; the ledger's common capital stays net share change x the dated ASST VWAP estimate (its established method). No SATA sales. Cash $454.2m and STRC $43.965m match the issuer dashboard."
+      }
+    },
+    {
+      "ticker": "MSTR",
+      "issuer": "Strategy",
+      "cik": "0001050446",
       "accession": "0001193125-26-480940",
       "form": "8-K",
       "filedDate": "2026-11-30",
@@ -2527,5 +2703,5 @@
       "error": null
     }
   ],
-  "reconciledAt": "2026-11-30T13:28:18.855964+00:00"
+  "reconciledAt": "2026-12-07T13:40:46.477200+00:00"
 }
