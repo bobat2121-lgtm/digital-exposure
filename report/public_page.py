@@ -93,7 +93,7 @@ def render_public_report(view: ReportView) -> str:
           <span>{escape(view.report_time.replace('Updated ', 'Quotes updated ', 1))}</span></div>
       </header>
       <main class="credit-grid" aria-label="Strategy and Strive weekly capital report">{cards}</main>
-      <footer class="credit-footnote">≈ estimates · NAV growth at constant prices · {escape(view.comparison_note)}.</footer>
+      <footer class="credit-footnote">≈ estimates · {escape(view.nav_basis_note)} · {escape(view.comparison_note)}.</footer>
     </div>'''
 
 

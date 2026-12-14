@@ -13,6 +13,17 @@ These are reconstructed per-share balance changes through the stated ending date
 
 Strive's published **40.8% YTD BTC Yield** reproduces exactly using its assumed-diluted denominators of 44,766,899 and 96,523,351 shares. This report's **45.56%** uses basic A + B shares. See [STRIVE_YIELD_AUDIT.md](STRIVE_YIELD_AUDIT.md) for the share bridge, exact arithmetic and unresolved year-end award-count discrepancy in the issuer's API.
 
+## Strategy at dated prices (since December 14, 2026)
+
+On the live Monday report, Strategy's QTD and YTD **NAV / share** growth no longer holds prices constant: the starting balance is valued at the prices of its own date, so the figures include the market move. BTC / share growth and the weekly Δ column are unchanged, and Strive's QTD/YTD stay at constant prices. The footnote reads "Strategy QTD/YTD NAV at dated prices; other NAV growth at constant prices".
+
+| Baseline | BTC price | EUR/USD (STRE claims) | Source |
+|---|---:|---:|---|
+| Dec 31, 2025 (YTD) | $87,515 | 1.1750 | 10-K ending Coinbase price ($58,854,028 thousand ÷ 672,500 BTC); ECB reference rate |
+| A weekly quarter start (QTD, e.g. Sep 27, 2026) | `comparison_btc_prices[day]` | `balance_marks[day]["EURUSD=X"]` | The marks the next edition compared that balance against (`data/report-supplements.json`) |
+
+At the December 14 edition (BTC $46,966): QTD −54.98% and YTD −58.58%, against +1.25% and +5.44% at constant prices. A weekly start with no saved marks, or an exact record in `data/period-baselines.json`, stays at constant prices (`PeriodGrowth.dated_prices` is false). Archived editions (2026-08-31, current-prices) keep their constant-price results. Tests: `tests/test_dated_period_growth.py`.
+
 ## Market marks
 
 The complete quote cache was fetched September 7 at 16:34:47.986 ET. Each observation retains its provider timestamp; the equity observations are Friday closing prices.

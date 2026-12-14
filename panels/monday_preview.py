@@ -946,7 +946,8 @@ def notes(preview: MondayPreview) -> list[str]:
         "dashboard; Strive has no debt. The two measure different things and are not comparable. Weekly changes come from "
         "the filed balances.",
         "NAV, price/NAV, coverage and growth are estimates from dated balances and reconstructed preferred "
-        "claims at the displayed prices; growth holds prices constant. Per-share figures divide by Strategy's basic "
+        "claims at the displayed prices; growth holds prices constant, except Strategy's QTD/YTD NAV/share, which "
+        "values its starting balance at that date's BTC price and EUR/USD. Per-share figures divide by Strategy's basic "
         "Class A + B shares and by Strive's fully diluted shares (Class A + B + options + RSUs/RSAs, warrants excluded: "
         "the 8-K's \"Assumed Fully Diluted Shares\", Strive's dashboard default). ASST's NAV/share and price/NAV use "
         "that dashboard basis, with differences from unpaid preferred accruals and market-price timing.",

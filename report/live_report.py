@@ -293,9 +293,29 @@ def _rolling_baselines(ticker, balance, all_filings, supplements, prices):
         for day in sorted(candidates, reverse=True):
             snapshot = _snapshot(ticker, day, candidates[day][0], supplements, prices)
             if _complete(snapshot):
-                result.append((period, end, day, snapshot))
+                result.append((period, end, day, snapshot, _dated_marks_snapshot(ticker, day, candidates[day][0],
+                                                                                 supplements, prices)))
                 break
     return tuple(result)
+
+
+def _dated_marks_snapshot(ticker, day, facts, supplements, prices):
+    """(BTC price, snapshot) at the balance date's own saved marks, for price-in-time NAV growth.
+
+    Strategy's marks for a weekly balance are the ones its next edition compared
+    against: ``comparison_btc_prices`` and ``balance_marks[day]["EURUSD=X"]`` in the
+    supplements. Missing marks return None, and that period stays at constant prices.
+    """
+    if ticker != "MSTR":
+        return None
+    btc = _number(supplements.get("comparison_btc_prices", {}).get(day))
+    fx = _number(supplements.get("balance_marks", {}).get(day, {}).get("EURUSD=X"))
+    if btc is None or fx is None or btc <= 0 or fx <= 0:
+        return None
+    quotes = dict(prices["quotes"])
+    quotes["EURUSD=X"] = {**quotes["EURUSD=X"], "price": fx}
+    snapshot = _snapshot(ticker, day, facts, supplements, {**prices, "quotes": quotes})
+    return (btc, snapshot) if _complete(snapshot) else None
 
 
 def _company(ticker, filing, all_filings, supplements, prices):
