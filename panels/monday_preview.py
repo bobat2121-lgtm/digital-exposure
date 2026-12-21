@@ -197,9 +197,13 @@ def _windows(report, rows, supplements, prices):
         btc_now = current.btc_holdings / shares_now
         btc_then = start.btc_holdings / shares_then
         nav_now = net_treasury_nav(current, report.current_btc_price)
-        nav_then = net_treasury_nav(start, report.current_btc_price)
+        # The start at its own edition's prices (owner's decision, Dec 21, 2026), so the window
+        # includes BTC's move; without saved marks it stays at today's prices.
+        facts = _facts(rows, company.ticker, start_day)
+        dated = lr._dated_marks_snapshot(company.ticker, start_day, facts, supplements, prices, rows) if facts else None
+        nav_then = net_treasury_nav(dated[1], dated[0]) if dated else net_treasury_nav(start, report.current_btc_price)
         result[company.ticker] = {
-            "weeks": weeks, "start": start_day,
+            "weeks": weeks, "start": start_day, "dated_prices": dated is not None,
             "btc": (btc_now / btc_then - 1) * 100,
             "nav": ((nav_now / shares_now) / (nav_then / shares_then) - 1) * 100
             if nav_now and nav_then and nav_now > 0 and nav_then > 0 else None,
@@ -970,8 +974,8 @@ def notes(preview: MondayPreview) -> list[str]:
         "change in percentage points; Strive has no debt. The two measure different things and are not comparable. Weekly "
         "changes come from the filed balances.",
         "NAV, price/NAV, coverage and growth are estimates from dated balances and reconstructed preferred "
-        "claims at the displayed prices; growth holds prices constant, except Strategy's QTD/YTD NAV/share, which "
-        "values its starting balance at that date's BTC price and EUR/USD. Per-share figures divide by Strategy's basic "
+        "claims at the displayed prices. NAV/share changes, weekly, multi-week, QTD and YTD, value each starting balance at "
+        "its own date's BTC price (and EUR/USD or STRC price), so they include BTC's move. Per-share figures divide by Strategy's basic "
         "Class A + B shares and by Strive's fully diluted shares (Class A + B + options + RSUs/RSAs, warrants excluded: "
         "the 8-K's \"Assumed Fully Diluted Shares\", Strive's dashboard default). ASST's NAV/share and price/NAV use "
         "that dashboard basis, with differences from unpaid preferred accruals and market-price timing.",

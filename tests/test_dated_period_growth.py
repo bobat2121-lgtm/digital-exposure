@@ -51,12 +51,12 @@ class LiveDatedGrowthTests(unittest.TestCase):
 
     setUp = rollover.QuarterRolloverTests.setUp
 
-    def test_strategy_qtd_and_ytd_use_dated_prices_strive_stays_constant(self):
+    def test_both_issuers_qtd_and_ytd_use_dated_prices(self):
         prices = load_current_prices()
         report = resolve_live_report(prices, _q4_feed()).report
         growth = get_period_growth(report, prices)
         self.assertTrue(growth["MSTR"]["QTD"].dated_prices and growth["MSTR"]["YTD"].dated_prices)
-        self.assertFalse(growth["ASST"]["QTD"].dated_prices or growth["ASST"]["YTD"].dated_prices)
+        self.assertTrue(growth["ASST"]["QTD"].dated_prices and growth["ASST"]["YTD"].dated_prices)
 
         strategy = next(c for c in report.companies if c.ticker == "MSTR")
         supplements = _q4_supplements()
@@ -71,8 +71,23 @@ class LiveDatedGrowthTests(unittest.TestCase):
         self.assertAlmostEqual(growth["MSTR"]["QTD"].nav_per_share_growth_pct, expected, places=6)
 
         view = build_report_view(report, prices=prices)
-        self.assertEqual(view.nav_basis_note,
-                         "Strategy QTD/YTD NAV at dated prices; other NAV growth at constant prices")
+        self.assertEqual(view.nav_basis_note, "QTD/YTD NAV at each start date's prices")
+
+        # Strive: its Sep 25 start at that edition's BTC price (the Strategy balance filed the same day)
+        # and the STRC price its filing carried; its Dec 31, 2025 start at the year-end Coinbase price.
+        from report.live_report import dated_btc_mark
+        from report.strive_period_baselines import strive_period_baselines
+        strive = next(c for c in report.companies if c.ticker == "ASST")
+        qtd_day = next(entry[2] for entry in strive.period_baselines if entry[0] == "QTD")
+        start = next(entry for entry in strive.period_baselines if entry[0] == "QTD")[4]
+        self.assertEqual(start[0], dated_btc_mark("ASST", qtd_day, _q4_feed()["filings"], supplements))
+        self.assertAlmostEqual(start[1].marketable_securities,
+                               505_000 * supplements["balance_marks"][qtd_day]["STRC"])
+        ytd = strive_period_baselines(None)["YTD"]
+        shares = lambda s: s.diluted_shares or s.effective_common_shares
+        expected = ((net_treasury_nav(strive.current, report.current_btc_price) / shares(strive.current))
+                    / (net_treasury_nav(ytd, STRATEGY_DEC_31_2025_MARKS["BTC-USD"]) / shares(ytd)) - 1) * 100
+        self.assertAlmostEqual(growth["ASST"]["YTD"].nav_per_share_growth_pct, expected, places=6)
 
     def test_missing_marks_fall_back_to_constant_prices(self):
         report = resolve_live_report(self.prices, _q4_feed()).report

@@ -296,10 +296,14 @@ def build_report_view(report: Report, *, prices: dict | None = None) -> ReportVi
 
 
 def _nav_basis_note(report, period_growth) -> str:
-    """Footnote for NAV growth pricing: constant marks, except QTD/YTD figures at dated marks."""
+    """Footnote for QTD/YTD NAV pricing: each start at its own date's marks, or constant marks."""
     names = {c.ticker: c.name for c in report.companies}
-    dated = [names.get(ticker, ticker) for ticker, periods in period_growth.items()
-             if any(growth.dated_prices for growth in periods.values())]
+    shown = {ticker: [growth for growth in periods.values() if growth.nav_per_share_growth_pct is not None]
+             for ticker, periods in period_growth.items()}
+    dated = [names.get(ticker, ticker) for ticker, periods in shown.items()
+             if periods and all(growth.dated_prices for growth in periods)]
     if not dated:
-        return "NAV growth at constant prices"
-    return f"{' and '.join(dated)} QTD/YTD NAV at dated prices; other NAV growth at constant prices"
+        return "QTD/YTD NAV growth at constant prices"
+    if len(dated) == len([ticker for ticker, periods in shown.items() if periods]):
+        return "QTD/YTD NAV at each start date's prices"
+    return f"{' and '.join(dated)} QTD/YTD NAV at each start date's prices; other QTD/YTD NAV at constant prices"

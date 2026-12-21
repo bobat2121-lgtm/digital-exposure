@@ -587,11 +587,13 @@ MONDAY_FORMULAS = (
         ("Cost basis", "The aggregate purchase price of all BTC held."),
     )),
     ("Growth", (
-        ("Multi-week, QTD, YTD", "Change in BTC / share or NAV / share from the window's first filing, at today's prices. "
-                                 "Strategy's QTD and YTD NAV / share instead value the starting balance at its own date's "
-                                 "BTC price and EUR/USD (Dec 31, 2025: $87,515, the 10-K's Coinbase price; a weekly start: "
-                                 "the marks its next edition compared against), so they include the market move. "
-                                 "The multi-week window uses the same number of filings for both companies."),
+        ("Multi-week, QTD, YTD", "Change in BTC / share or NAV / share from the window's first filing. NAV / share values "
+                                 "the starting balance at its own date's prices, so it includes BTC's move: a weekly start "
+                                 "uses the BTC price its edition was published at (Strive's: the Strategy balance filed the "
+                                 "same day), with Strategy's EUR/USD and the STRC price Strive's filing carried; Dec 31, 2025 "
+                                 "uses $87,515, the Coinbase year-end price in Strategy's 10-K, and the ECB's EUR/USD. A start "
+                                 "with no saved prices uses today's. The multi-week window uses the same number of filings "
+                                 "for both companies."),
     )),
 )
 

@@ -294,26 +294,47 @@ def _rolling_baselines(ticker, balance, all_filings, supplements, prices):
             snapshot = _snapshot(ticker, day, candidates[day][0], supplements, prices)
             if _complete(snapshot):
                 result.append((period, end, day, snapshot, _dated_marks_snapshot(ticker, day, candidates[day][0],
-                                                                                 supplements, prices)))
+                                                                                 supplements, prices, all_filings)))
                 break
     return tuple(result)
 
 
-def _dated_marks_snapshot(ticker, day, facts, supplements, prices):
+def dated_btc_mark(ticker, day, all_filings, supplements):
+    """The BTC price at which a weekly balance was valued in its own edition, or None.
+
+    ``comparison_btc_prices`` is keyed by Strategy's balance date: the release snapshot of
+    the edition that published it. A Strive balance takes the mark of the Strategy balance
+    filed the same day, since both cards of an edition share one BTC price.
+    """
+    marks = supplements.get("comparison_btc_prices", {})
+    if ticker == "MSTR":
+        return _number(marks.get(day))
+    filed = {row.get("filedDate") for row in all_filings
+             if row["ticker"] == ticker and row["extracted"]["balanceDate"] == day}
+    partners = sorted(row["extracted"]["balanceDate"] for row in all_filings
+                      if row["ticker"] == "MSTR" and row.get("filedDate") in filed)
+    for partner in reversed(partners):
+        value = _number(marks.get(partner))
+        if value is not None:
+            return value
+    return None
+
+
+def _dated_marks_snapshot(ticker, day, facts, supplements, prices, all_filings=()):
     """(BTC price, snapshot) at the balance date's own saved marks, for price-in-time NAV growth.
 
-    Strategy's marks for a weekly balance are the ones its next edition compared
-    against: ``comparison_btc_prices`` and ``balance_marks[day]["EURUSD=X"]`` in the
-    supplements. Missing marks return None, and that period stays at constant prices.
+    The marks are the ones that balance's own edition used: its BTC price
+    (``dated_btc_mark``), and Strategy's EUR/USD (``balance_marks[day]["EURUSD=X"]``)
+    or the STRC price Strive's filing carried (``balance_marks[day]["STRC"]``).
+    Missing marks return None, and that period stays at constant prices.
     """
-    if ticker != "MSTR":
-        return None
-    btc = _number(supplements.get("comparison_btc_prices", {}).get(day))
-    fx = _number(supplements.get("balance_marks", {}).get(day, {}).get("EURUSD=X"))
-    if btc is None or fx is None or btc <= 0 or fx <= 0:
+    btc = dated_btc_mark(ticker, day, all_filings, supplements)
+    symbol = "EURUSD=X" if ticker == "MSTR" else "STRC"
+    mark = _number(supplements.get("balance_marks", {}).get(day, {}).get(symbol))
+    if btc is None or mark is None or btc <= 0 or mark <= 0:
         return None
     quotes = dict(prices["quotes"])
-    quotes["EURUSD=X"] = {**quotes["EURUSD=X"], "price": fx}
+    quotes[symbol] = {**quotes[symbol], "price": mark}
     snapshot = _snapshot(ticker, day, facts, supplements, {**prices, "quotes": quotes})
     return (btc, snapshot) if _complete(snapshot) else None
 

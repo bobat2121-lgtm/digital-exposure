@@ -253,6 +253,26 @@ class MondayPreviewTests(unittest.TestCase):
             self.assertAlmostEqual(extra.btc_cost + extra.dividends, extra.net_funding)
             self.assertFalse(extra.btc_cost_source.startswith("estimate"), extra.ticker)
 
+    def test_multi_week_nav_values_the_start_at_its_own_prices(self):
+        # Owner's decision, Dec 21, 2026: the window's start at the BTC price of its own edition.
+        from report.calculations import net_treasury_nav
+        for company in self.report.companies:
+            window = self.preview.extras[company.ticker].window
+            if not window:
+                continue
+            rows = live_report._merged_filings(FEED, live_report._load(live_report.CHECKPOINT))
+            supplements = live_report.load_supplements(rows)
+            facts = monday_preview._facts(rows, company.ticker, window["start"])
+            dated = live_report._dated_marks_snapshot(company.ticker, window["start"], facts, supplements, self.prices, rows)
+            self.assertEqual(window["dated_prices"], dated is not None)
+            if dated is None:
+                continue
+            btc, start = dated
+            shares = lambda s: s.diluted_shares if s.diluted_shares is not None and company.current.diluted_shares is not None else s.effective_common_shares
+            expected = ((net_treasury_nav(company.current, self.report.current_btc_price) / shares(company.current))
+                        / (net_treasury_nav(start, btc) / shares(start)) - 1) * 100
+            self.assertAlmostEqual(window["nav"], expected)
+
     def test_strive_cash_change_ignores_a_move_in_the_strc_price(self):
         # Dec 7, 2026: STRC's value fell $6.0m with no shares sold, and the waterfall read it as cash spent on
         # dividends. Only cash, and STRC shares bought or sold at the current price, count.

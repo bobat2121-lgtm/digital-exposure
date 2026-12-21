@@ -116,9 +116,19 @@ def _strategy_dated_ytd_2025():
     return marks["BTC-USD"], strategy_period_baselines(None, marks["EURUSD=X"])["YTD"]
 
 
-# Price-in-time NAV growth applies to these issuers on the live editions; the
-# archived 2026-08-31 and current-prices editions keep their constant-price results.
-DATED_PRICE_TICKERS = ("MSTR",)
+def _strive_dated_ytd_2025():
+    """Strive's Dec 31, 2025 balance at that date's BTC price. It held no STRC then, so no STRC
+    price is needed; the BTC mark is the same Coinbase year-end price Strategy's 10-K reports."""
+    from .strategy_period_baselines import STRATEGY_DEC_31_2025_MARKS
+    return STRATEGY_DEC_31_2025_MARKS["BTC-USD"], _strive_baselines(None)["YTD"]
+
+
+DATED_YTD_2025 = {"MSTR": _strategy_dated_ytd_2025, "ASST": _strive_dated_ytd_2025}
+
+# Price-in-time NAV growth applies to these issuers on the live editions (owner's decisions,
+# Dec 14 and Dec 21, 2026); the archived 2026-08-31 and current-prices editions keep their
+# constant-price results.
+DATED_PRICE_TICKERS = ("MSTR", "ASST")
 
 
 def _strive_baselines(strc_price):
@@ -216,9 +226,9 @@ def get_period_growth(report: Report, prices: dict | None = None) -> dict[str, d
                         dated[period] = automatic[period][3]
         # The reviewed Dec 31, 2025 provider has dated marks; an exact record in
         # data/period-baselines.json does not yet, so it stays at constant prices.
-        if (use_dated and company.ticker == "MSTR" and applicable.get("YTD") is not None
-                and applicable["YTD"] is baselines["MSTR"]["YTD"]):
-            dated["YTD"] = _strategy_dated_ytd_2025()
+        if (use_dated and applicable.get("YTD") is not None
+                and applicable["YTD"] is baselines[company.ticker]["YTD"]):
+            dated["YTD"] = DATED_YTD_2025[company.ticker]()
         growth = calculate_period_growth(company.current, applicable, report.current_btc_price, dated)
         result[company.ticker] = {period: replace(value, baseline_date=rolled.get(period))
                                   for period, value in growth.items()}
