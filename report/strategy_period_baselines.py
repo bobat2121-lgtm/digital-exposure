@@ -27,6 +27,19 @@ STRATEGY_PERIOD_SOURCE_URLS = {
     ),
 }
 STRATEGY_PERIOD_BASELINE_DATES = {"QTD": "2026-06-30", "YTD": "2025-12-31"}
+
+# Marks of the December 31, 2025 balance, for NAV growth at the prices of each
+# date. BTC: the 10-K's ending market price of one bitcoin on Coinbase, its
+# principal market ($58,854,028 thousand / 672,500 BTC); EUR/USD: the ECB
+# reference rate for Dec 31, 2025 (STRE's euro claims).
+STRATEGY_DEC_31_2025_MARKS = {
+    "BTC-USD": 87_515.0,
+    "EURUSD=X": 1.1750,
+    "sources": (
+        STRATEGY_PERIOD_SOURCE_URLS["YTD"],
+        "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2025-12-31&endPeriod=2025-12-31",
+    ),
+}
 STRATEGY_PERIOD_BASELINE_NOTE = (
     "Strategy uses issuer basic Class A + B shares rounded to thousands. "
     "June's website total is 371.604m versus 371.603m in the 10-Q; "

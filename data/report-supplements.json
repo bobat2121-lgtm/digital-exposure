@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-12-07.1",
+  "revision": "2026-12-14.1",
   "basis": "Dated supplemental inputs; NAV estimates use ending preferred shares and ordinary accrued dividends. No supplement automatically rolls into a newer balance date.",
   "balances": {
     "MSTR": {
@@ -505,6 +505,51 @@
           "https://api.strategy.com/btc/strcKpiData",
           "https://query1.finance.yahoo.com/v8/finance/chart/"
         ]
+      },
+      "2026-12-13": {
+        "effective_common_shares": 439777604,
+        "debt_principal": 6753703000,
+        "preferred_claims_usd": 10850085025.31111,
+        "preferred_claims_eur": 790715277.7777777,
+        "auto_reconciled": true,
+        "components": {
+          "STRF": {
+            "shares": 12839689,
+            "base": 100.0,
+            "accrual_days": 73,
+            "annual": 10.0
+          },
+          "STRC": {
+            "shares": 66777231,
+            "base": 100.0,
+            "accrual_days": null,
+            "annual": 12.0,
+            "declared_unpaid_per_share": 0.1
+          },
+          "STRK": {
+            "shares": 14020744,
+            "base": 100.0,
+            "accrual_days": 73,
+            "annual": 8.0
+          },
+          "STRD": {
+            "shares": 14024221,
+            "base": 100.0,
+            "accrual_days": 73,
+            "annual": 10.0
+          },
+          "STRE": {
+            "shares": 7750000,
+            "base": 100.0,
+            "accrual_days": 73,
+            "currency": "EUR"
+          }
+        },
+        "limitations": "Basic shares roll the reviewed count forward with 8-K ATM activity; employee issuance since review is not included. Claims: max($100, ten-close mean) plus 30/360 accrual \u2014 STRC declared unpaid daily dividends of $0.10/share, quarterly series 73 days; scheduled payments assumed paid.",
+        "sources": [
+          "https://api.strategy.com/btc/strcKpiData",
+          "https://query1.finance.yahoo.com/v8/finance/chart/"
+        ]
       }
     },
     "ASST": {
@@ -798,6 +843,32 @@
           "https://strive.com/treasury/api/dashboard/base-data"
         ],
         "limitations": "SATA and SATS use their $100 preference floors; the ten closes before Dec 4 and the Dec 4 close (SATA $75.65, SATS $72.49) remain below par. SATA daily dividends are treated paid through December 4 (the issuer lists the Dec 4 record-date payment of Dec 7 paid). SATS pays $0.0658 each business day on that day (8-K of Oct 21), so none is unpaid at the Dec 4 close. SATS financing is the 8-K's disclosed $369k gross proceeds for 4,066 shares, before sales agent commissions. Strive bought 90 BTC for about $4.6m in the period; the 667.85 BTC bought after the Dec 4 close are not in this balance. SATA's rate is 13.25% from December 1 (8-K of Nov 12)."
+      },
+      "2026-12-11": {
+        "debt_principal": 0,
+        "preferred_claims_usd": 2120808000,
+        "preferred_claims_eur": 0,
+        "preferred_components": {
+          "SATA": {
+            "shares": 14030176,
+            "base": 100,
+            "annual_rate_pct": 13.25,
+            "claims_usd": 1403017600
+          },
+          "SATS": {
+            "shares": 7177904,
+            "base": 100,
+            "annual_rate_pct": 15,
+            "accrued_dividends_usd": 0,
+            "claims_usd": 717790400
+          }
+        },
+        "sources": [
+          "https://www.sec.gov/Archives/edgar/data/1920406/000162828026078732/asst-20261214.htm",
+          "https://www.sec.gov/Archives/edgar/data/1920406/000162828026066608/asst-20261021.htm",
+          "https://strive.com/treasury/api/dashboard/base-data"
+        ],
+        "limitations": "SATA and SATS use their $100 preference floors; the ten closes through Dec 11 (SATA $71.00, SATS $69.00 at the Dec 11 close) remain below par. SATA daily dividends are treated paid through December 11 (the issuer lists the Dec 11 record-date payment of Dec 14 paid). SATS pays $0.0658 each business day on that day (8-K of Oct 21), so none is unpaid at the Dec 11 close. No SATA or SATS sales in the period. Strive bought 768 BTC for about $35.0m (768 x ~$45,620), including the 667.85 BTC bought Dec 5 for $30.0m. SATA's rate is 13.25% (8-K of Nov 12)."
       }
     }
   },
@@ -815,7 +886,8 @@
     "2026-11-08": 74713.25,
     "2026-11-15": 64136.31,
     "2026-11-22": 63784.44921875,
-    "2026-11-29": 59234.4
+    "2026-11-29": 59234.4,
+    "2026-12-06": 46503.15
   },
   "comparison_release_dates": {
     "2026-08-30": "2026-08-31",
@@ -831,7 +903,8 @@
     "2026-11-08": "2026-11-09",
     "2026-11-15": "2026-11-16",
     "2026-11-22": "2026-11-23",
-    "2026-11-29": "2026-11-30"
+    "2026-11-29": "2026-11-30",
+    "2026-12-06": "2026-12-07"
   },
   "balance_marks": {
     "2026-08-30": {
@@ -929,6 +1002,12 @@
     },
     "2026-12-04": {
       "STRC": 87.05940594059406
+    },
+    "2026-12-06": {
+      "EURUSD=X": 1.0878
+    },
+    "2026-12-11": {
+      "STRC": 91.96039603960396
     }
   },
   "preferred_audit_files": [

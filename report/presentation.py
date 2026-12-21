@@ -290,6 +290,16 @@ def build_report_view(report: Report, *, prices: dict | None = None) -> ReportVi
         btc_timestamp=report.btc_quote_timestamp,
         companies=tuple(companies),
         comparison_note=f"Weekly NAV and ratio changes at each week's prices, vs {report.prior_comparison_date}" if report.prior_comparison_date else "",
+        nav_basis_note=_nav_basis_note(report, period_growth),
         **metadata,
     )
 
+
+def _nav_basis_note(report, period_growth) -> str:
+    """Footnote for NAV growth pricing: constant marks, except QTD/YTD figures at dated marks."""
+    names = {c.ticker: c.name for c in report.companies}
+    dated = [names.get(ticker, ticker) for ticker, periods in period_growth.items()
+             if any(growth.dated_prices for growth in periods.values())]
+    if not dated:
+        return "NAV growth at constant prices"
+    return f"{' and '.join(dated)} QTD/YTD NAV at dated prices; other NAV growth at constant prices"

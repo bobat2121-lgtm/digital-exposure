@@ -573,7 +573,7 @@ MONDAY_FORMULAS = (
                                     "strategy.com's KPI since July 23, 2026; weekly change in ×."),
         ("Amplification, Strive", "(debt + preferred notional) ÷ BTC value, Strive's dashboard \"Amplification Ratio\"; "
                                   "weekly change in percentage points."),
-        ("Weekly changes", "This week's balances vs last week's, each at its own week's BTC price (growth rows hold prices constant)."),
+        ("Weekly changes", "This week's balances vs last week's, each at its own week's BTC price (growth rows: see Growth)."),
     )),
     ("Coverage", (
         ("USD cover (months)", "USD held ÷ monthly dividend obligations (Strategy's include interest), against Strategy's "
@@ -588,6 +588,9 @@ MONDAY_FORMULAS = (
     )),
     ("Growth", (
         ("Multi-week, QTD, YTD", "Change in BTC / share or NAV / share from the window's first filing, at today's prices. "
+                                 "Strategy's QTD and YTD NAV / share instead value the starting balance at its own date's "
+                                 "BTC price and EUR/USD (Dec 31, 2025: $87,515, the 10-K's Coinbase price; a weekly start: "
+                                 "the marks its next edition compared against), so they include the market move. "
                                  "The multi-week window uses the same number of filings for both companies."),
     )),
 )

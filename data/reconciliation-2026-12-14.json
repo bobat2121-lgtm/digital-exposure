@@ -1,0 +1,117 @@
+{
+  "edition": "2026-12-14",
+  "retrievedAt": "2026-12-14T13:04:14.817620+00:00",
+  "update_type": "reviewed Strive balance (SATS row, BTC cost from 8-K average); automatic Strategy roll-forward",
+  "filings": {
+    "MSTR": {
+      "accession": "0001193125-26-495265",
+      "balanceDate": "2026-12-13",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526495265/mstr-20261214.htm",
+      "sha256": "b449be6b26977401087f28ed233f7b44b0c966c3f550c8282deca36edddf4b84"
+    },
+    "ASST": {
+      "accession": "0001628280-26-078732",
+      "balanceDate": "2026-12-11",
+      "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026078732/asst-20261214.htm",
+      "sha256": "0eaf8042262f4edee8ec4e1b4fce7ff00f333565750fcc4fe13eb2f18fbea502"
+    }
+  },
+  "strategy_automatic": {
+    "balance_date": "2026-12-13",
+    "seed": "reconciliation-2026-11-09.json (Nov 8: 425,591,000 basic shares) + Nov 15 through Dec 13 8-K ATM shares",
+    "effective_common_shares": 439777604,
+    "strc_repurchased_shares": 3341810,
+    "strc_repurchase_cash_usd": 307200000,
+    "usd_reserve_usd": 3680000000,
+    "usd_cash_usd": 847400000,
+    "preferred_claims_usd": 10850085025.31111,
+    "preferred_claims_eur": 790715277.7777777,
+    "debt_principal": 6753703000,
+    "note": "Basic shares roll the Dec 6 count (434,229,231) forward with the 8-K ATM shares (5,548,373); employee issuance is not included. STRC shares fall to 66,777,231 after the 3,341,810-share repurchase; it accrues its declared unpaid daily dividends ($0.10/share). Quarterly series accrue 73 days (30/360) since Sep 30. Debt unchanged (strategy.com's note list agrees with the reviewed convertibles). Digital credit repurchase authorization raised from $4.0B to $5.0B ($1.29B remaining). Comparison BTC and EUR/USD marks are the archived Dec 7 release snapshot (data/release-prices/2026-12-07.json), not the automatic acceptance-hour marks ($46,590.79, 1.08719)."
+  },
+  "strive_preferred_components": {
+    "SATA": {
+      "shares": 14030176,
+      "base": 100,
+      "annual_rate_pct": 13.25,
+      "claims_usd": 1403017600
+    },
+    "SATS": {
+      "shares": 7177904,
+      "base": 100,
+      "annual_rate_pct": 15,
+      "accrued_dividends_usd": 0,
+      "claims_usd": 717790400
+    }
+  },
+  "strive_sats_funding": {
+    "issued_shares": 0,
+    "gross_proceeds_usd": 0,
+    "basis": "8-K ATM table, after 4pm Dec 4 through 4pm Dec 11"
+  },
+  "strive_common_atm": {
+    "reported_issued_shares": 1091394,
+    "reported_gross_proceeds_usd": 11758000,
+    "balance_table_net_effective_change": 1091394,
+    "ledger_method": "net share change (1,091,394) x dated 1-minute ASST VWAP (data/asst-vwap-2026-12-14.json, $10.0179, Dec 7-11, 1,950 bars) = $10,933,454, the report's established estimate; the disclosed gross is $11.758m",
+    "note": "The Dec 7 8-K/A corrected last week's ATM Class A line from 2,421,749 to 157,300 shares ($2.422m gross), which now agrees with the balance table the Dec 7 edition already used; that edition is unchanged."
+  },
+  "strive_preferred_closes": {
+    "SATA": [
+      92.0,
+      90.26000213623047,
+      90.54000091552734,
+      90.4800033569336,
+      83.5,
+      75.6500015258789,
+      73.13999938964844,
+      71.41999816894531,
+      73.7300033569336,
+      71.0
+    ],
+    "SATS": [
+      90.51000213623047,
+      86.91999816894531,
+      89.4800033569336,
+      89.2300033569336,
+      83.45999908447266,
+      72.48999786376953,
+      70.69999694824219,
+      69.76000213623047,
+      72.22000122070312,
+      69.0
+    ]
+  },
+  "strive_btc_cost": {
+    "usd": 35036160,
+    "btc": 768,
+    "reported_average_price_usd": 45620,
+    "filing_activity_period": [
+      "2026-12-05",
+      "2026-12-11"
+    ],
+    "basis": "8-K: 768 BTC at about $45,620 inclusive of fees; cost = 768 x $45,620. Issuer dashboard lists only the 667.85390 BTC for $30,000,000 dated Dec 7 (bought Dec 5) so far."
+  },
+  "source_documents": {
+    "strategy-8k.html": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526495265/mstr-20261214.htm",
+      "bytes": 211689,
+      "sha256": "b449be6b26977401087f28ed233f7b44b0c966c3f550c8282deca36edddf4b84"
+    },
+    "strive-8k.html": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026078732/asst-20261214.htm",
+      "bytes": 64765,
+      "sha256": "0eaf8042262f4edee8ec4e1b4fce7ff00f333565750fcc4fe13eb2f18fbea502"
+    },
+    "strive-8ka-2026-12-07.html": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026077662/asst-20261207.htm",
+      "bytes": 30466,
+      "sha256": "0e04079f35ae49d84dde3a0720897771fcf334e6ec774b1658a5310fe75b474a"
+    },
+    "strive-dashboard.json": {
+      "url": "https://strive.com/treasury/api/dashboard/base-data",
+      "bytes": 95594,
+      "sha256": "3dc499df73e5c07e2eefedb672c2944058a04f5dd82ba9f9b3a9e73c803c7fb3"
+    }
+  }
+}

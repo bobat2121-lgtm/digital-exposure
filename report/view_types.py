@@ -69,3 +69,5 @@ class ReportView:
     footer: str = "All prices, timestamps and company figures are illustrative. No live market data."
     capital_period_label: str = "Capital this week"
     comparison_note: str = ""
+    # How NAV growth is priced; names any QTD/YTD figures valued at their own dated marks.
+    nav_basis_note: str = "NAV growth at constant prices"
