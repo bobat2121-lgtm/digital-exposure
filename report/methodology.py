@@ -37,9 +37,8 @@ and YTD at December 31, 2025. Growth is ending per-share value ÷ starting value
 QTD and YTD NAV growth hold BTC, securities and FX prices constant at current marks;
 Strategy's liquidity stays at its disclosed USD value. These are not stock returns.
 
-**Ratios.** Amplification follows each issuer's own definition. Strategy: BTC
-value ÷ net BTC reserve (BTC + USD − debt − preferred), a multiple. Strive: its
-Amplification Ratio, (debt + preferred) ÷ BTC value, a percent. Preferred/BTC =
+**Ratios.** Amplification uses Strive's Amplification Ratio for both issuers:
+(debt + preferred notional) ÷ BTC value, a percent. Preferred/BTC =
 preferred claims ÷ BTC value. Weekly changes use the prior edition's own prices.
 
 **Estimates.** ≈ includes rounded balances, reconstructed claims and Strategy's
@@ -91,11 +90,11 @@ balance snapshots. Weekly NAV/share values each week at its own BTC, securities
 and FX prices, then computes current NAV/share ÷ prior NAV/share − 1. It carries
 the week's price moves together with financing and every other balance change.
 
-**Amplification** follows each issuer's own definition. Strategy's **net BTC
-amplification** is BTC market value ÷ net BTC reserve (BTC + USD − debt −
-preferred), a multiple. Strive's **Amplification Ratio** is (debt + preferred) ÷
-BTC market value, a percent. **Preferred/BTC** is preferred claims ÷ BTC market
-value. Changes are an absolute multiple or percentage-point change against the
+**Amplification ratio** is Strive's definition, applied to both issuers: (total
+debt principal + notional preferred) ÷ BTC market value, a percent. Notional is
+$100 a share (STRE €100 at the edition's EUR/USD); strategy.com publishes
+Strategy's as Debt + Pref / BTC NAV. **Preferred/BTC** is preferred claims ÷ BTC market
+value. Changes are percentage-point changes against the
 saved prior edition's own prices; the current-price card identifies that edition
 date in its footer. A higher amplification is not automatically better.
 
@@ -130,8 +129,8 @@ Class B common shares. This is not the weighted-average EPS share count.
 Price / net NAV = stock price ÷ NAV/share. BTC/common share = BTC holdings ÷
 effective common shares; multiply by 100,000,000 for sats/share.
 
-**Net BTC amplification** = B ÷ net treasury NAV. Its weekly change is the
-absolute difference in multiples from the saved previous Monday, using that
+**Amplification ratio** = (D + preferred notional) ÷ B. Its weekly change is the
+percentage-point difference from the saved previous Monday, using that
 edition's own BTC price and quantities. Changes use two decimals; negative
 zero is suppressed. **Preferred / BTC** = P ÷ B. Its weekly change is a
 percentage-point difference, not a relative percentage change.
@@ -181,8 +180,8 @@ Price/NAV and amplification show N/M when net NAV is nonpositive. Comparisons
 with a nonpositive denominator are not meaningful.
 
 **Why the two BTC ratios differ.** With $100m BTC, $50m cash, $50m preferred and
-no debt, NAV is $100m, amplification is 1.00×, and Preferred/BTC is 50%. Investing
-the $50m cash in BTC leaves NAV at $100m, raises amplification to 1.50×, and
+no debt, NAV is $100m, BTC ÷ NAV is 1.00×, and Preferred/BTC is 50%. Investing
+the $50m cash in BTC leaves NAV at $100m, raises BTC ÷ NAV to 1.50×, and
 lowers Preferred/BTC to 33.33%.
 
 **Why Strive's BTC/share grows faster than NAV/share in this sample.** BTC

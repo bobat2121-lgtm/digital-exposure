@@ -213,7 +213,7 @@ class MondayPreviewTests(unittest.TestCase):
             web._monday_company(view, extra, company, self.report.current_btc_price)
         self.assertIn("$79,684", " ".join(str(call.args[0]) for call in html.call_args_list))
 
-    def test_amplification_uses_each_issuers_own_formula(self):
+    def test_amplification_uses_strives_formula_for_both_issuers(self):
         strive = next(c for c in self.report.companies if c.ticker == "ASST")
         current = strive.current
         bitcoin = current.btc_holdings * self.report.current_btc_price
@@ -230,12 +230,16 @@ class MondayPreviewTests(unittest.TestCase):
         self.assertEqual(current.preferred_claims, dashboard["sata_notional"])
         self.assertAlmostEqual((current.debt_principal + current.preferred_claims) / dashboard["btc_nav"] * 100,
                                dashboard["amplification_pct"])
-        # Strategy: its strategy.com KPI, BTC reserve ÷ net BTC reserve.
+        # Strategy: the same formula (owner's decision, Dec 22, 2026), debt + preferred at $100 a share.
         strategy = self.preview.extras["MSTR"]
-        kpi = offline_extras()["strategy"]["btc"]["amplification"]
-        self.assertAlmostEqual(strategy.amplification_x, kpi)
-        self.assertEqual(monday_preview._amplification(strategy)[0], f"{kpi:.2f}×")  # as Strategy states it
-        self.assertTrue(monday_preview._amplification(strategy)[1].endswith("×"))
+        company = next(c for c in self.preview.report.companies if c.ticker == "MSTR")
+        current = company.current
+        preferred = current.preferred_claims if current.preferred_notional is None else current.preferred_notional
+        expected = ((current.debt_principal + preferred)
+                    / (current.btc_holdings * self.preview.report.current_btc_price) * 100)
+        self.assertAlmostEqual(strategy.amplification_pct, expected)
+        self.assertEqual(monday_preview._amplification(strategy)[0], f"{expected:.0f}%")
+        self.assertTrue(monday_preview._amplification(strategy)[1].endswith(" pp"))
 
     def test_funding_splits_into_bitcoin_and_dividends(self):
         strategy = self.preview.extras["MSTR"]

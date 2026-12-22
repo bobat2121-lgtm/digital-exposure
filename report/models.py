@@ -22,6 +22,9 @@ class Snapshot:
     # them (Strive: A + B + options + RSUs/RSAs; warrants excluded). BTC/share
     # and NAV/share then use this count; share-count changes stay basic.
     diluted_shares: float | None = None
+    # Preferred at its stated amount ($100 a share, STRE €100), the numerator of both issuers'
+    # amplification ratio with debt. Unknown: the ratio falls back to preferred claims.
+    preferred_notional: float | None = None
 
 
 @dataclass(frozen=True)

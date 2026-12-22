@@ -462,11 +462,9 @@ def build_preview(report: Report, prices: dict, feed: dict, extras: dict, *, now
         bitcoin = btc_value(company.current, report.current_btc_price)
         prior_bitcoin = btc_value(company.prior, report.prior_btc_price)
         current, prior = company.current, company.prior
-        # Strive's amplification ratio: (notional preferred + debt) ÷ BTC value.
-        notional = _n(facts.get("preferred_notional_usd"))
-        prior_notional = _n(prior_facts.get("preferred_notional_usd"))
-        notional = current.preferred_claims if notional is None else notional
-        prior_notional = prior.preferred_claims if prior_notional is None else prior_notional
+        # Strive's amplification ratio, used for both issuers: (notional preferred + debt) ÷ BTC value.
+        notional = current.preferred_claims if current.preferred_notional is None else current.preferred_notional
+        prior_notional = prior.preferred_claims if prior.preferred_notional is None else prior.preferred_notional
         amp = ((current.debt_principal + notional) / bitcoin * 100
                if bitcoin and current.debt_principal is not None and current.preferred_claims is not None else None)
         prior_amp = ((prior.debt_principal + prior_notional) / prior_bitcoin * 100
@@ -508,17 +506,12 @@ def build_preview(report: Report, prices: dict, feed: dict, extras: dict, *, now
             liquid_change -= stated - dividends
             funding = raised - liquid_change
             dividends, dividends_stated = stated, True
-        if ticker == "MSTR":
-            # Strategy's amplification (strategy.com KPI since Jul 23, 2026): BTC reserve ÷ net BTC reserve.
-            kpi = _n(((extras.get("strategy") or {}).get("btc") or {}).get("amplification"))
-            amp_x, amp_source = (kpi, "strategy.com KPI") if kpi else (metrics.net_btc_amplification, "derived")
-            amp_change_x = metrics.amplification_change
-        else:
-            # Strive's own "Amplification Ratio" (its dashboard): (debt + preferred notional) ÷ BTC value.
-            # Shown as exposure in ×: 1 + the ratio (a 50.5% ratio reads 1.51×).
-            amp_x = 1 + amp / 100 if amp is not None else None
-            amp_change_x = (amp - prior_amp) / 100 if amp is not None and prior_amp is not None else None
-            amp_source = "Strive's Amplification Ratio: (debt + preferred notional) ÷ BTC value"
+        # Strive's "Amplification Ratio" (its dashboard), for both issuers (owner's decision, Dec 22, 2026):
+        # (debt + preferred notional) ÷ BTC value. strategy.com publishes Strategy's as debtPrefByBN.
+        # amplification_x is the same exposure in ×: 1 + the ratio (a 50.5% ratio reads 1.51×).
+        amp_x = 1 + amp / 100 if amp is not None else None
+        amp_change_x = (amp - prior_amp) / 100 if amp is not None and prior_amp is not None else None
+        amp_source = "Strive's Amplification Ratio: (debt + preferred notional) ÷ BTC value"
         months, years, breakeven, source = _coverage(ticker, company, report.current_btc_price, extras, facts)
         key = "strategy_reserve_floor_months" if ticker == "MSTR" else "strive_reserve_goal_months"
         target = _n((config.get(key) or {}).get("value"))
@@ -793,11 +786,8 @@ def _logo(canvas, c, theme, p, x, middle):
 
 
 def _amplification(e: CompanyExtras) -> tuple[str, str]:
-    """Each issuer's own figure, as that issuer states it (owner's decision, Dec 7, 2026). Strategy: a
-    multiple (1.53×), its weekly change in ×. Strive: its Amplification Ratio in % (102%), its weekly
-    change in percentage points."""
-    if e.ticker == "MSTR" and e.amplification_x is not None:
-        return _multiple(e.amplification_x), _pct(e.amplification_change_x, 2, True, "×")
+    """Strive's Amplification Ratio for both issuers (owner's decision, Dec 22, 2026): (debt + preferred
+    notional) ÷ BTC value in % (Strategy about 46%, Strive about 106%), its weekly change in pp."""
     return _pct(e.amplification_pct, 0), _pct(e.amplification_change_pp, 1, True, " pp")
 
 
@@ -1021,7 +1011,7 @@ def audit_rows(preview: MondayPreview) -> list[dict]:
             {"metric": f"{company.ticker} BTC mNAV (market cap ÷ BTC NAV)", "value": _multiple(extra.simple_mnav),
              "source": extra.mnav_source.split(";")[0] + "; ÷ BTC holdings × BTC price"},
             {"metric": f"{company.ticker} sats per share", "value": company.bitcoin.value, "source": "derived"},
-            {"metric": f"{company.ticker} amplification ({'BTC reserve ÷ net BTC reserve' if company.ticker == 'MSTR' else '(debt + preferred notional) ÷ BTC value'})",
+            {"metric": f"{company.ticker} amplification ((debt + preferred notional) ÷ BTC value)",
              "value": " / ".join(_amplification(extra)), "source": extra.amplification_source},
             {"metric": f"{company.ticker} USD cover (months)", "value": f"{extra.reserve_months:.1f} ({_cover_note(extra)})" if extra.reserve_months else "—", "source": extra.coverage_source},
             {"metric": f"{company.ticker} {extra.window.get('weeks', '?')}-week BTC/share", "value": _pct(extra.window.get("btc"), 2, True), "source": f"since {extra.window.get('start', '—')}"},

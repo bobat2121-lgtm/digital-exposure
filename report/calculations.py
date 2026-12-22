@@ -240,9 +240,12 @@ def calculate_company(company: Company, current_btc_price: float | None,
     preferred_pct = None if preferred_ratio is None else preferred_ratio * 100.0
 
     def credit_pct(snapshot, value):
-        if not _known(snapshot.debt_principal) or not _known(snapshot.preferred_claims):
+        # Strive's Amplification Ratio, used for both issuers (owner's decision, Dec 22, 2026):
+        # (debt + preferred notional) ÷ BTC value; preferred claims stand in when notional is unknown.
+        preferred = snapshot.preferred_notional if _known(snapshot.preferred_notional) else snapshot.preferred_claims
+        if not _known(snapshot.debt_principal) or not _known(preferred):
             return None
-        share = _ratio(snapshot.debt_principal + snapshot.preferred_claims, value)
+        share = _ratio(snapshot.debt_principal + preferred, value)
         return None if share is None else share * 100.0
 
     credit, previous_credit = credit_pct(current, bitcoin), credit_pct(prior, previous_bitcoin)

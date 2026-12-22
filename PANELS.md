@@ -213,11 +213,13 @@ then what it did per share.
   weekly change. **NAV/share's weekly change values each week at its own prices**
   (owner's decision, Dec 7, 2026), so it carries BTC's move as well as the week's
   capital-markets activity; the 4-week, QTD and YTD growth rows stay at constant
-  prices. Amplification uses each issuer's own formula, shown as that issuer
-  states it (owner's decision, Dec 7, 2026):
-  - Strategy: BTC reserve ÷ net BTC reserve (BTC + USD − debt − preferred), a
-    multiple, strategy.com's `amplification` KPI since Jul 23, 2026 (about 1.53×);
-    its weekly change is in ×.
+  prices. Amplification uses Strive's formula for both issuers (owner's decision,
+  Dec 22, 2026): (total debt + notional preferred) ÷ BTC value, a percent; its
+  weekly change is in percentage points (pp).
+  - Strategy: debt principal + preferred at $100 a share (STRE €100) ÷ BTC value,
+    about 46%. strategy.com publishes the same ratio as `debtPrefByBN`, and the
+    audit checks against it; its `amplification` KPI (BTC reserve ÷ net BTC
+    reserve, about 1.51×) is no longer shown.
   - Strive: (debt + preferred notional) ÷ BTC value, a percent, the "Amplification
     Ratio" on Strive's treasury dashboard (about 102%); its weekly change is in
     percentage points (pp). The audit checks it against Strive's dashboard figure.

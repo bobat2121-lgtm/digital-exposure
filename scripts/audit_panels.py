@@ -100,12 +100,11 @@ def audit_monday(report, monday, extras, rows, now):
         compare("monday", f"{t}.price_nav", f"{t} price / NAV", parse_number(view.price_to_nav), price / nav_ps, .006,
                 source="price ÷ NAV per share")
         if t == "MSTR":
-            compare("monday", "MSTR.amplification", "MSTR amplification (×) vs strategy.com", e.amplification_x,
-                    number(strategy_btc.get("amplification")), .005, source="bitcoinKpis.amplification (BTC reserve ÷ net BTC reserve)")
-            compare("monday", "MSTR.amp_model", "MSTR amplification: 8-K balances vs strategy.com", bitcoin / nav,
-                    number(strategy_btc.get("amplification")), .05, warn_only=True,
-                    source="BTC value ÷ (BTC + cash − debt − preferred claims)",
-                    detail="the weekly change uses this model; claims include accrued dividends, strategy.com uses notional")
+            # Strive's formula for both (owner's decision, Dec 22, 2026); strategy.com publishes it as debtPrefByBN.
+            compare("monday", "MSTR.amplification", "MSTR amplification ratio vs strategy.com debt + pref ÷ BTC NAV",
+                    e.amplification_pct, number(strategy_btc.get("debtPrefByBN")), 1.0, warn_only=True,
+                    source="bitcoinKpis.debtPrefByBN ((debt + preferred notional) ÷ BTC NAV, %)",
+                    detail="BTC price timing differs; debt is carried forward from the last reviewed reconciliation")
         else:
             compare("monday", f"{t}.amplification", f"{t} amplification (×), Strive's formula", e.amplification_x,
                     1 + (cur.debt_principal + cur.preferred_claims) / bitcoin, .0005,

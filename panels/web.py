@@ -567,12 +567,13 @@ MONDAY_FORMULAS = (
                         "RSUs/RSAs, warrants excluded; the 8-K's \"Assumed Fully Diluted Shares\"), the default on "
                         "Strive's dashboard, so NAV / share and price / NAV match its Net Treasury Asset Value per share "
                         "and Multiple to Net Treasury Asset Value. The shares row stays Class A + B."),
-        ("Amplification", "Each issuer's own figure, as it states it: Strategy's is a multiple, Strive's a percent. "
-                          "The two are not comparable."),
-        ("Amplification, Strategy", "BTC reserve ÷ net BTC reserve = BTC value ÷ (BTC value + USD − debt − preferred), "
-                                    "strategy.com's KPI since July 23, 2026; weekly change in ×."),
-        ("Amplification, Strive", "(debt + preferred notional) ÷ BTC value, Strive's dashboard \"Amplification Ratio\"; "
-                                  "weekly change in percentage points."),
+        ("Amplification", "Strive's Amplification Ratio for both issuers: (total debt + notional preferred) ÷ "
+                          "fair market value of BTC, a percent; weekly change in percentage points."),
+        ("Amplification, Strategy", "Debt principal + preferred at $100 a share (STRE €100) ÷ BTC value; strategy.com "
+                                    "publishes the same ratio as Debt + Pref / BTC NAV. Its own \"amplification\" KPI "
+                                    "(BTC reserve ÷ net BTC reserve) is not used."),
+        ("Amplification, Strive", "Debt + SATA and SATS at $100 a share ÷ BTC value, the \"Amplification Ratio\" "
+                                  "on Strive's dashboard."),
         ("Weekly changes", "This week's balances vs last week's, each at its own week's BTC price (growth rows: see Growth)."),
     )),
     ("Coverage", (

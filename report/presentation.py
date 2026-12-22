@@ -181,10 +181,6 @@ def company_view(c: Company, m: CompanyMetrics, *, historical: bool = False,
                        else number(nav_change, suffix="%", signed=True))
     amplification_comparison = f"vs {prior_comparison_date}" if prior_comparison_date else "vs last Monday"
     preferred_comparison = f"vs {prior_comparison_date}" if prior_comparison_date else "WoW"
-    amp_delta = number(m.amplification_change, 2, suffix="×", signed=True)
-    if ((m.net_nav is not None and m.net_nav <= 0) or
-            (m.prior_net_nav is not None and m.prior_net_nav <= 0)):
-        amp_delta = "N/M"
     preferred_label = "STRC + all preferred series" if c.ticker == "MSTR" else "SATA preferred capital"
     if m.preferred_capital_reported:
         preferred_label = "STRC + preferred capital"
@@ -198,19 +194,13 @@ def company_view(c: Company, m: CompanyMetrics, *, historical: bool = False,
     else:
         preferred_overline = "Net preferred capital · estimated, before fees" if not m.preferred_fees_supplied else "Net preferred capital · estimated, less supplied fees"
     common_label = "Net common capital (est.)" if m.common_capital_estimated else "Net common capital"
-    # Each issuer's own amplification (owner's decision, Dec 7, 2026). Strategy: BTC reserve ÷ net BTC
-    # reserve, a multiple. Strive: its "Amplification Ratio", (debt + preferred) ÷ BTC value, a percent.
-    if c.ticker == "ASST":
-        credit_change = valuation(m.credit_to_btc_change_pp, number(m.credit_to_btc_change_pp, suffix=" pp", signed=True), claims_only=True)
-        amplification = MetricView("Amplification ratio", valuation(m.credit_to_btc_pct, number(m.credit_to_btc_pct, suffix="%"), claims_only=True),
-                                   (),
-                                   "Claims unverified" if historical and m.credit_to_btc_pct is None else f"{credit_change} {amplification_comparison}",
-                                   short_change=credit_change)
-    else:
-        amplification = MetricView("Net BTC amplification", valuation(m.net_btc_amplification, ratio(m.net_btc_amplification, m.net_nav)),
-                                   (),
-                                   "NAV inputs unverified" if historical and m.net_btc_amplification is None else f"{valuation(m.amplification_change, amp_delta)} {amplification_comparison}",
-                                   short_change=valuation(m.amplification_change, amp_delta))
+    # Both issuers use Strive's "Amplification Ratio" (owner's decision, Dec 22, 2026):
+    # (debt + preferred notional) ÷ BTC value, in percent; its weekly change in percentage points.
+    credit_change = valuation(m.credit_to_btc_change_pp, number(m.credit_to_btc_change_pp, suffix=" pp", signed=True), claims_only=True)
+    amplification = MetricView("Amplification ratio", valuation(m.credit_to_btc_pct, number(m.credit_to_btc_pct, suffix="%"), claims_only=True),
+                               (),
+                               "Claims unverified" if historical and m.credit_to_btc_pct is None else f"{credit_change} {amplification_comparison}",
+                               short_change=credit_change)
     return CompanyView(
         name=c.name, ticker=c.ticker, logo=c.name.lower(),
         stock_price=number(c.stock_price, prefix="$"), quote_session=c.quote_session,

@@ -242,10 +242,12 @@ def _snapshot(ticker, balance_date, facts, supplements, prices):
     eur_claims = _number(extra.get("preferred_claims_eur"))
     claims = (usd_claims + eur_claims * prices["quotes"]["EURUSD=X"]["price"]
               if usd_claims is not None and eur_claims is not None else None)
+    notional = _preferred_notional(ticker, facts, extra, prices)
     if ticker == "MSTR":
         reserve, cash = fact("usd_reserve_usd"), fact("usd_cash_usd")
         liquid = reserve + cash if reserve is not None and cash is not None else _number(extra.get("combined_liquid_assets"))
-        return Snapshot(holdings, shares, None, None, debt, claims, combined_liquid_assets=liquid)
+        return Snapshot(holdings, shares, None, None, debt, claims, combined_liquid_assets=liquid,
+                        preferred_notional=notional)
     held_shares = fact("held_strc_shares")
     securities = held_shares * prices["quotes"]["STRC"]["price"] if held_shares is not None else None
     # The 8-K's "Assumed Fully Diluted Shares": the denominator of Strive's
@@ -254,7 +256,24 @@ def _snapshot(ticker, balance_date, facts, supplements, prices):
     if diluted is not None and (shares is None or diluted < shares):
         diluted = None
     return Snapshot(holdings, shares, fact("cash_and_equivalents_usd"), securities, debt, claims,
-                    diluted_shares=diluted)
+                    diluted_shares=diluted, preferred_notional=notional)
+
+
+def _preferred_notional(ticker, facts, extra, prices):
+    """Preferred at its stated amount: $100 a share (STRE €100 at the snapshot's EUR/USD). Strive's
+    filing facts carry it; otherwise the dated supplement's series counts. None if neither does."""
+    stated = _number(facts.get("preferred_notional_usd"))
+    if stated is not None:
+        return stated
+    series = extra.get("components") or extra.get("preferred_components") or {}
+    counts = {name: _number((row or {}).get("shares")) for name, row in series.items()}
+    if not counts or None in counts.values():
+        return None
+    eurusd = _number(((prices.get("quotes") or {}).get("EURUSD=X") or {}).get("price"))
+    if eurusd is None and any((series[name] or {}).get("currency") == "EUR" for name in counts):
+        return None
+    return sum(count * 100 * (eurusd if (series[name] or {}).get("currency") == "EUR" else 1)
+               for name, count in counts.items())
 
 
 def _complete(snapshot):
@@ -371,7 +390,7 @@ def _company(ticker, filing, all_filings, supplements, prices):
     dated_marks = supplements.get("balance_marks", {}).get(prior_date, {})
     prior_extra = supplements.get("balances", {}).get(ticker, {}).get(prior_date, {})
     if ticker == "MSTR" and prior_extra.get("preferred_claims_eur", 0) > 0 and "EURUSD=X" not in dated_marks:
-        prior = replace(prior, preferred_claims=None)
+        prior = replace(prior, preferred_claims=None, preferred_notional=None)
     if ticker == "ASST" and prior_facts.get("held_strc_shares", 0) > 0 and "STRC" not in dated_marks:
         prior = replace(prior, marketable_securities=None)
     # A BTC bridge is checked only when both gross directions were disclosed.
