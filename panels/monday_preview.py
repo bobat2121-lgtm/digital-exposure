@@ -787,8 +787,9 @@ def _logo(canvas, c, theme, p, x, middle):
 
 def _amplification(e: CompanyExtras) -> tuple[str, str]:
     """Strive's Amplification Ratio for both issuers (owner's decision, Dec 22, 2026): (debt + preferred
-    notional) ÷ BTC value in % (Strategy about 46%, Strive about 106%), its weekly change in pp."""
-    return _pct(e.amplification_pct, 0), _pct(e.amplification_change_pp, 1, True, " pp")
+    notional) ÷ BTC value in % (Strategy about 46.7%, Strive about 106.0%), its weekly change in pp, both
+    to 0.1 (owner's decision, Dec 22, 2026)."""
+    return _pct(e.amplification_pct, 1), _pct(e.amplification_change_pp, 1, True, " pp")
 
 
 def _multiple(value) -> str:

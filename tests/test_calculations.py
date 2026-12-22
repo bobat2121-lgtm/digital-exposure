@@ -510,7 +510,7 @@ class CalculationTests(unittest.TestCase):
         self.assertNotEqual(original_delta, round(original_delta, 2))
         view = company_view(company, metrics)
         self.assertEqual(view.amplification.change,
-                         f"{number(original_delta, suffix=' pp', signed=True)} vs last Monday")
+                         f"{number(original_delta, 1, suffix=' pp', signed=True)} vs last Monday")
         self.assertEqual(metrics.credit_to_btc_change_pp, original_delta)
 
     def test_both_issuers_use_strives_amplification_ratio(self):
@@ -522,7 +522,7 @@ class CalculationTests(unittest.TestCase):
         self.assertAlmostEqual(strategy.credit_to_btc_pct, claims_based)
         view = company_view(self.strategy, strategy)
         self.assertEqual(view.amplification.label, "Amplification ratio")
-        self.assertTrue(view.amplification.value.endswith(f"{claims_based:.2f}%"))
+        self.assertTrue(view.amplification.value.endswith(f"{claims_based:.1f}%"))
         notional = current.preferred_claims * 0.9
         with_notional = replace(self.strategy, current=replace(current, preferred_notional=notional))
         self.assertAlmostEqual(self.metrics(with_notional).credit_to_btc_pct,
@@ -532,7 +532,7 @@ class CalculationTests(unittest.TestCase):
         self.assertAlmostEqual(strive.credit_to_btc_pct, expected)
         view = company_view(self.strive, strive)
         self.assertEqual(view.amplification.label, "Amplification ratio")
-        self.assertEqual(view.amplification.value, f"{expected:.2f}%")
+        self.assertEqual(view.amplification.value, f"{expected:.1f}%")
         self.assertTrue(view.amplification.change.endswith(" pp vs last Monday"))
 
     def test_weekly_nav_change_uses_each_weeks_own_prices(self):
@@ -558,7 +558,7 @@ class CalculationTests(unittest.TestCase):
         view = company_view(company, calculate_company(company, 1.0, 1.0))
         self.assertEqual(view.price_to_nav, "N/M")
         # The amplification ratio needs no NAV: (debt + preferred) ÷ BTC value stays meaningful.
-        self.assertTrue(view.amplification.value.endswith("100.00%"))
+        self.assertTrue(view.amplification.value.endswith("100.0%"))
         missing = replace(self.strategy, current=replace(self.strategy.current, cash=None))
         view = company_view(missing, self.metrics(missing))
         self.assertEqual(view.price_to_nav, "Not disclosed")
@@ -569,12 +569,12 @@ class CalculationTests(unittest.TestCase):
         self.assertEqual(strategy.common.value, "+$600.0m")
         self.assertEqual(strategy.preferred.value, "−$150.0m")
         self.assertEqual(strategy.amplification.label, "Amplification ratio")
-        self.assertEqual(strategy.amplification.change, "−1.24 pp vs last Monday")
+        self.assertEqual(strategy.amplification.change, "−1.2 pp vs last Monday")
         self.assertEqual(strategy.preferred_ratio.change, "−0.93 pp WoW")
         self.assertEqual(strive.common.value, "+$99.0m")
         self.assertEqual(strive.preferred.value, "+$80.0m")
         self.assertEqual(strive.amplification.label, "Amplification ratio")
-        self.assertEqual(strive.amplification.change, "−0.69 pp vs last Monday")
+        self.assertEqual(strive.amplification.change, "−0.7 pp vs last Monday")
         self.assertIn("Bitcoin Bought: Not disclosed · Bitcoin Sold: Not disclosed", strive.bitcoin.details)
 
 

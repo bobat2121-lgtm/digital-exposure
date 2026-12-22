@@ -196,8 +196,9 @@ def company_view(c: Company, m: CompanyMetrics, *, historical: bool = False,
     common_label = "Net common capital (est.)" if m.common_capital_estimated else "Net common capital"
     # Both issuers use Strive's "Amplification Ratio" (owner's decision, Dec 22, 2026):
     # (debt + preferred notional) ÷ BTC value, in percent; its weekly change in percentage points.
-    credit_change = valuation(m.credit_to_btc_change_pp, number(m.credit_to_btc_change_pp, suffix=" pp", signed=True), claims_only=True)
-    amplification = MetricView("Amplification ratio", valuation(m.credit_to_btc_pct, number(m.credit_to_btc_pct, suffix="%"), claims_only=True),
+    # Shown to 0.1% and 0.1 pp (owner's decision, Dec 22, 2026).
+    credit_change = valuation(m.credit_to_btc_change_pp, number(m.credit_to_btc_change_pp, 1, suffix=" pp", signed=True), claims_only=True)
+    amplification = MetricView("Amplification ratio", valuation(m.credit_to_btc_pct, number(m.credit_to_btc_pct, 1, suffix="%"), claims_only=True),
                                (),
                                "Claims unverified" if historical and m.credit_to_btc_pct is None else f"{credit_change} {amplification_comparison}",
                                short_change=credit_change)

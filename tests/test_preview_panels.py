@@ -223,7 +223,7 @@ class MondayPreviewTests(unittest.TestCase):
         ratio = (current.debt_principal + current.preferred_claims) / bitcoin
         self.assertAlmostEqual(asst.amplification_pct, ratio * 100)
         self.assertAlmostEqual(asst.amplification_x, 1 + ratio)
-        self.assertEqual(monday_preview._amplification(asst)[0], f"{ratio * 100:.0f}%")  # as Strive states it
+        self.assertEqual(monday_preview._amplification(asst)[0], f"{ratio * 100:.1f}%")  # to 0.1%
         self.assertTrue(monday_preview._amplification(asst)[1].endswith(" pp"))
         # Same SATA notional as Strive's dashboard, so at its BTC value the ratio is Strive's own figure.
         dashboard = offline_extras()["strive"]["dashboard_amplification"]
@@ -238,7 +238,7 @@ class MondayPreviewTests(unittest.TestCase):
         expected = ((current.debt_principal + preferred)
                     / (current.btc_holdings * self.preview.report.current_btc_price) * 100)
         self.assertAlmostEqual(strategy.amplification_pct, expected)
-        self.assertEqual(monday_preview._amplification(strategy)[0], f"{expected:.0f}%")
+        self.assertEqual(monday_preview._amplification(strategy)[0], f"{expected:.1f}%")
         self.assertTrue(monday_preview._amplification(strategy)[1].endswith(" pp"))
 
     def test_funding_splits_into_bitcoin_and_dividends(self):
