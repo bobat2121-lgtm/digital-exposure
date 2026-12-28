@@ -6,7 +6,55 @@ import strategyHoliday from "./fixtures/strategy-20260908.html?raw";
 import striveHoliday from "./fixtures/strive-20260908.html?raw";
 import strategyUsdCash from "./fixtures/strategy-20260921.html?raw";
 import strategyQuarterEnd from "./fixtures/strategy-20261005.html?raw";
+import strategyInterest from "./fixtures/strategy-20261221.html?raw";
+import strategyNoTrades from "./fixtures/strategy-20261228.html?raw";
+describe("Strategy's combined BTC Purchased / Sold column", () => {
+  const table = (period: string, quantity: string, price: string, held = "855,000") => `<table>
+    <tr><td>During Period ${period}</td></tr>
+    <tr><td>BTC Purchased / Sold (1)</td><td>Aggregate<br/>Purchase / (Sale) Price (in millions) (2)</td><td>Average Purchase / (Sale) Price (2)</td><td>Aggregate BTC Holdings</td><td>Aggregate Purchase Price (in billions) (2)</td><td>Average Purchase Price (2)</td></tr>
+    <tr><td>${quantity}</td><td>$</td><td>${price}</td><td>$</td><td>48,000</td><td>${held}</td><td>$</td><td>64.42</td><td>$</td><td>75,340</td></tr></table>`;
+  const week = "December 28, 2026 to January 3, 2027";
+  it("reads the Dec 28, 2026 filing's dashes as no purchases and no sales", () => {
+    const result = extractWeekly(strategyNoTrades, "MSTR");
+    expect(result.issues).toEqual([]); expect(result.missing).toEqual([]); expect(result.extractionValidated).toBe(true);
+    expect(result.facts).toEqual({ weekly_btc_purchases: 0, weekly_btc_sales: 0, weekly_btc_cost_usd: 0,
+      btc_holdings: 855000, btc_cost_basis_usd: 64420000000, btc_average_cost_usd: 75340,
+      common_issued_shares: 4870765, common_issuance_proceeds_usd: 300000000, common_repurchased_shares: 0, common_repurchases_cash_usd: 0,
+      usd_reserve_usd: 3640000000, usd_cash_usd: 1140000000, usd_reserve_dividends_interest_usd: 13600000 });
+    expect(result.securities.STRC).toMatchObject({ repurchasedShares: 2477886, repurchaseCashUsd: 242600000 });
+  });
+  it("records a purchase with its cost, without claiming zero sales", () => {
+    const { facts, issues } = extractWeekly(table(week, "500", "24.0"), "MSTR");
+    expect(issues).toEqual([]);
+    expect(facts).toMatchObject({ weekly_btc_purchases: 500, weekly_btc_cost_usd: 24000000, btc_holdings: 855000 });
+    expect(facts).not.toHaveProperty("weekly_btc_sales");
+  });
+  it.each([["(500)", "(24.0)"], ["(500</td><td>)", "(24.0</td><td>)"]])("records %s as a sale, never as a purchase cost", (quantity, price) => {
+    const { facts, issues } = extractWeekly(table(week, quantity, price), "MSTR");
+    expect(issues).toEqual([]); expect(facts.weekly_btc_sales).toBe(500);
+    expect(facts).not.toHaveProperty("weekly_btc_purchases"); expect(facts).not.toHaveProperty("weekly_btc_cost_usd");
+  });
+  it.each([["500", "(24.0)"], ["(500)", "24.0"], ["500", "-"], ["n/a", "24.0"]])("holds %s at %s for review", (quantity, price) => {
+    const result = extractWeekly(table(week, quantity, price), "MSTR");
+    expect(result.extractionValidated).toBe(false); expect(result.issues.join()).toMatch(/BTC activity:/);
+  });
+  it("adds up a quarter-end week reported in two parts", () => {
+    const parts = (first: [string, string], second: [string, string]) => extractWeekly(
+      table("December 28, 2026 to December 31, 2026", ...first, "854,000") + table("January 1, 2027 to January 3, 2027", ...second), "MSTR");
+    const quiet = parts(["500", "24.0"], ["-", "-"]);
+    expect(quiet.issues).toEqual([]); expect(quiet.facts).toMatchObject({ weekly_btc_purchases: 500, weekly_btc_cost_usd: 24000000, btc_holdings: 855000 });
+    expect(quiet.facts).not.toHaveProperty("weekly_btc_sales");
+    const both = parts(["500", "24.0"], ["(200)", "(9.6)"]);
+    expect(both.issues).toEqual([]); expect(both.facts).toMatchObject({ weekly_btc_purchases: 500, weekly_btc_sales: 200, weekly_btc_cost_usd: 24000000 });
+    expect(parts(["-", "-"], ["-", "-"]).facts).toMatchObject({ weekly_btc_purchases: 0, weekly_btc_sales: 0, weekly_btc_cost_usd: 0 });
+  });
+});
 describe("actual SEC weekly HTML fixtures", () => {
+  it("adds interest stated separately from dividends (Dec 21, 2026)", () => {
+    const result = extractWeekly(strategyInterest, "MSTR");
+    expect(result.extractionValidated).toBe(true);
+    expect(result.facts).toMatchObject({ weekly_btc_purchases: 1500, weekly_btc_cost_usd: 68300000, btc_holdings: 855000, usd_reserve_dividends_interest_usd: 23300000 });
+  });
   it("adds up a quarter-end week reported in two parts (Sep 28–30 and Oct 1–4)", () => {
     const result = extractWeekly(strategyQuarterEnd, "MSTR");
     expect(result.issues).toEqual([]); expect(result.missing).toEqual([]); expect(result.extractionValidated).toBe(true);

@@ -106,9 +106,32 @@ function joinDollars(row: string[]): string[] {
   const cells: string[] = [];
   for (let column = 0; column < row.length; column++) {
     if (row[column] === "$" && column + 1 < row.length) cells.push(`$${row[++column]}`);
+    else if (row[column] === ")" && cells.length) cells[cells.length - 1] += ")";  // "(500" | ")"
     else cells.push(row[column]);
   }
   return cells;
+}
+/** One signed column for both directions, "BTC Purchased / Sold" (Strategy, since Dec 28, 2026). */
+const combinedHeader = (text: string): boolean =>
+  /^(?:BTC|Bitcoins?) Purchased ?\/ ?\(?Sold\)?$/i.test(compact(text).replace(/\s+\(\d+\)$/, ""));
+/**
+ * Sales are in parentheses, as the price columns' "Purchase / (Sale)" labels state; a dash is no trades either way.
+ * Only the reported direction is recorded, and sale proceeds are never a purchase cost. Signs that disagree need review.
+ */
+function combinedActivity(e: Extraction, headers: string[], column: number, cells: string[], facts: Facts): void {
+  const quantity = numeric(cells[column]);
+  if (quantity === null) { e.issues.push("BTC activity: invalid Purchased / Sold quantity"); return; }
+  const priced = compact(headers[column + 1] ?? "").replace(/\s+\(\d+\)$/, "")
+    .match(/^Aggregate\s*Purchase\s*\/\s*\(Sale\)\s*Price\s*\(in (millions|billions)\)$/i);
+  const amount = priced ? numeric(cells[column + 1]) : null;
+  if (amount === null || Math.sign(amount) !== Math.sign(quantity)) {
+    e.issues.push("BTC activity: Purchased / Sold quantity and price disagree"); return;
+  }
+  if (quantity >= 0) {
+    put(facts, "weekly_btc_purchases", quantity, e.issues);
+    put(facts, "weekly_btc_cost_usd", Math.round(amount * (priced![1].toLowerCase() === "billions" ? 1e9 : 1e6)), e.issues);
+  }
+  if (quantity <= 0) put(facts, "weekly_btc_sales", Math.abs(quantity), e.issues);
 }
 const BTC_FLOWS = ["weekly_btc_purchases", "weekly_btc_sales", "weekly_btc_cost_usd"];
 const BTC_BALANCES = ["btc_holdings", "btc_cost_basis_usd", "btc_average_cost_usd"];
@@ -117,6 +140,7 @@ function bitcoinTables(e: Extraction, tables: Table[], parts: Period[]): void {
   if (!e.periodStart || !e.periodEnd) return;
   // A week reported in parts collects each part's figures separately, then adds up the flows below.
   const byPart = new Map<string, Facts>(parts.map(part => [periodKey(part), {}]));
+  const combined = new Set<Facts>();
   for (const table of tables) {
     if (/cumulative|year.to.date|quarter.to.date|since inception|lifetime/i.test(table.text)) continue;
     const rows = table.rows.map(row => row.filter(Boolean));
@@ -137,7 +161,8 @@ function bitcoinTables(e: Extraction, tables: Table[], parts: Period[]): void {
     }
     for (let index = 0; index < rows.length; index++) {
       const headers = rows[index], keys = headers.map(bitcoinHeader);
-      if (!keys.some(key => key === "weekly_btc_purchases" || key === "weekly_btc_sales")) continue;
+      const signed = headers.findIndex(combinedHeader);
+      if (signed < 0 && !keys.some(key => key === "weekly_btc_purchases" || key === "weekly_btc_sales")) continue;
       // A narrow, explicit label/value table can state each gross activity separately.
       const numericRowBelow = rows.slice(index + 1).some(row => row.length >= 2 && row.every(cell => numeric(cell) !== null || cell === "$"));
       if (headers.length === 2 && keys[0] && keys[1] === null && !numericRowBelow) {
@@ -148,6 +173,7 @@ function bitcoinTables(e: Extraction, tables: Table[], parts: Period[]): void {
       const cells = joinDollars(data[0]);
       if (cells.length !== headers.length) { e.issues.push("BTC activity: quantity columns changed"); continue; }
       keys.forEach((key, column) => { if (key) putBitcoin(e, key, cells[column], facts); });
+      if (signed >= 0) { combinedActivity(e, headers, signed, cells, facts); combined.add(facts); }
       // The period's cost is the "Aggregate Purchase Price" column right after the purchased quantity.
       const bought = keys.indexOf("weekly_btc_purchases");
       const cost = bought >= 0 ? compact(headers[bought + 1] ?? "").replace(/\s+\(\d+\)$/, "")
@@ -167,8 +193,13 @@ function bitcoinTables(e: Extraction, tables: Table[], parts: Period[]): void {
   for (const key of BTC_FLOWS) {
     const stated = facts.filter(part => key in part);
     if (!stated.length) continue;
-    if (stated.length !== facts.length) { e.issues.push(`BTC activity: ${key} missing for part of the reporting period`); continue; }
-    put(e.facts, key, stated.reduce((sum, part) => sum + part[key], 0), e.issues);
+    // A signed column that reports one direction for a part reports none of the other.
+    if (facts.every(part => key in part || combined.has(part))) {
+      const total = stated.reduce((sum, part) => sum + part[key], 0);
+      if (total || stated.length === facts.length) put(e.facts, key, total, e.issues);
+      continue;
+    }
+    e.issues.push(`BTC activity: ${key} missing for part of the reporting period`);
   }
   // Holdings are the last part's, which ends on the balance date.
   for (const key of BTC_BALANCES) if (key in facts.at(-1)!) put(e.facts, key, facts.at(-1)![key], e.issues);
@@ -185,7 +216,7 @@ function holdingsTable(e: Extraction, rows: string[][]): void {
   const index = rows.findIndex(row => row.some(cell => bitcoinHeader(cell) === "btc_holdings") && row.every(cell => numeric(cell) === null));
   if (index < 0) return;
   const headers = rows[index], keys = headers.map(bitcoinHeader);
-  if (keys.some(key => key === "weekly_btc_purchases" || key === "weekly_btc_sales")) return;
+  if (headers.some(combinedHeader) || keys.some(key => key === "weekly_btc_purchases" || key === "weekly_btc_sales")) return;
   const data = rows.slice(index + 1).filter(row => row.some(cell => numeric(cell) !== null));
   if (data.length !== 1) { e.issues.push("BTC holdings: table has unexpected data rows"); return; }
   const cells = joinDollars(data[0]);
@@ -331,8 +362,13 @@ export function extractWeekly(html: string, ticker: Ticker): Extraction {
     e.facts.usd_reserve_usd = Math.round(Number(cash[1].replaceAll(",", "")) * scale(cash[2]));
     e.facts.usd_cash_usd = Math.round(Number(cash[3].replaceAll(",", "")) * scale(cash[4]));
   }
-  const obligations = text.match(/Strategy used \$([\d,.]+) (million|billion) of the USD Reserve to fund (?:the payment of )?dividends/i);
-  if (obligations) e.facts.usd_reserve_dividends_interest_usd = Math.round(Number(obligations[1].replaceAll(",", "")) * (obligations[2].toLowerCase() === "billion" ? 1e9 : 1e6));
+  // Interest is part of the one figure or, as on Dec 21, 2026, a second one in the same sentence; the fact is their total.
+  const obligations = text.match(/Strategy used \$([\d,.]+) (million|billion) of the USD Reserve to fund (?:the payment of )?dividends(?: on its preferred stock and \$([\d,.]+) (million|billion) of the USD Reserve to fund (?:the payment of )?interest)?/i);
+  if (obligations) {
+    const dollars = (amount: string, unit: string): number => Number(amount.replaceAll(",", "")) * scale(unit);
+    e.facts.usd_reserve_dividends_interest_usd = Math.round(dollars(obligations[1], obligations[2])
+      + (obligations[3] ? dollars(obligations[3], obligations[4]) : 0));
+  }
   const noAtm = e.periodStart && e.periodEnd && paragraphs.some(paragraph =>
     /\bduring (?:the )?(?:reporting )?period\b/i.test(paragraph)
     && !/since inception|year.to.date|quarter.to.date|cumulative|historically|intends? to|plans? to|expects? to/i.test(paragraph)
