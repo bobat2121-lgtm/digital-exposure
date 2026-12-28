@@ -7,6 +7,182 @@
       "ticker": "MSTR",
       "issuer": "Strategy",
       "cik": "0001050446",
+      "accession": "0001193125-26-509243",
+      "form": "8-K",
+      "filedDate": "2026-12-28",
+      "reportDate": "2026-12-28",
+      "acceptedAt": "2026-12-28T13:00:17.000Z",
+      "firstSeenAt": "2026-12-28T13:01:59.610Z",
+      "documentFetchedAt": "2026-12-28T13:01:59.757Z",
+      "primaryDocumentUrl": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm",
+      "documents": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm",
+          "fetchedAt": "2026-12-28T13:01:59.757Z",
+          "sha256": "cec0860e3c4f5a8c3596fed43e58006531bae42f80856840dfa90f0cb3207d1c"
+        }
+      ],
+      "status": "ready_for_review",
+      "baseline": false,
+      "extracted": {
+        "parserVersion": "sec-weekly-v5",
+        "periodStart": "2026-12-21",
+        "periodEnd": "2026-12-27",
+        "priorBalanceDate": null,
+        "balanceDate": "2026-12-27",
+        "facts": {
+          "usd_reserve_usd": 3640000000,
+          "usd_cash_usd": 1140000000,
+          "usd_reserve_dividends_interest_usd": 13600000,
+          "common_issued_shares": 4870765,
+          "common_issuance_proceeds_usd": 300000000,
+          "common_repurchased_shares": 0,
+          "common_repurchases_cash_usd": 0,
+          "weekly_btc_purchases": 0,
+          "weekly_btc_sales": 0,
+          "btc_holdings": 855000,
+          "weekly_btc_cost_usd": 0,
+          "btc_cost_basis_usd": 64420000000,
+          "btc_average_cost_usd": 75340
+        },
+        "priorFacts": {},
+        "securities": {
+          "STRF": {
+            "issuedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchasedShares": 0,
+            "repurchaseCashUsd": 0
+          },
+          "STRC": {
+            "issuedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchasedShares": 2477886,
+            "repurchaseCashUsd": 242600000
+          },
+          "STRK": {
+            "issuedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchasedShares": 0,
+            "repurchaseCashUsd": 0
+          },
+          "STRD": {
+            "issuedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchasedShares": 0,
+            "repurchaseCashUsd": 0
+          },
+          "MSTR": {
+            "issuedShares": 4870765,
+            "netIssuanceProceedsUsd": 300000000,
+            "repurchasedShares": 0,
+            "repurchaseCashUsd": 0
+          }
+        },
+        "missing": [],
+        "issues": [],
+        "extractionValidated": true
+      },
+      "attempts": 1,
+      "nextDocumentAttemptAt": 0,
+      "error": null,
+      "manualReview": {
+        "reviewedAt": "2026-12-28T14:11:22.678122+00:00",
+        "balanceSource": "SEC 8-K; basic shares rolled forward automatically",
+        "basis": "No bitcoin purchases or sales (the 8-K's BTC table is now headed Purchased / Sold, which the collector did not read; it marked the filing partial with btc_holdings and weekly_btc_activity missing): holdings stay 855,000, cost basis $64.42B, average $75,340. USD Reserve $3.64B (after $13.6m of preferred dividends; no interest this week) and USD Cash $1.14B; combined $4.78B (USD Cash +$60m on the rounded balances; the 8-K allocates $57.4m). MSTR ATM: 4,870,765 shares for $300.0m net, which funded the 2,477,886-share STRC repurchase ($242.6m) and $57.4m to USD Cash. $722.5m of the digital credit repurchase authorization remains."
+      }
+    },
+    {
+      "ticker": "ASST",
+      "issuer": "Strive",
+      "cik": "0001920406",
+      "accession": "0001628280-26-081212",
+      "form": "8-K",
+      "filedDate": "2026-12-28",
+      "reportDate": "2026-12-28",
+      "acceptedAt": "2026-12-28T13:01:25.000Z",
+      "firstSeenAt": "2026-12-28T13:03:00.006Z",
+      "documentFetchedAt": "2026-12-28T13:03:00.143Z",
+      "primaryDocumentUrl": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026081212/asst-20261228.htm",
+      "documents": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026081212/asst-20261228.htm",
+          "fetchedAt": "2026-12-28T13:03:00.143Z",
+          "sha256": "a6bec7311aa95b2a671368ef04cd73a4812cc5ca211426c8c2fdedb5febe5879"
+        }
+      ],
+      "status": "ready_for_review",
+      "baseline": false,
+      "extracted": {
+        "parserVersion": "sec-weekly-v5",
+        "periodStart": "2026-12-19",
+        "periodEnd": "2026-12-24",
+        "priorBalanceDate": "2026-12-18",
+        "balanceDate": "2026-12-24",
+        "facts": {
+          "weekly_btc_purchases": 94,
+          "cash_and_equivalents_usd": 439200000,
+          "held_strc_fair_value_usd": 49874000,
+          "held_strc_shares": 505000,
+          "btc_holdings": 44444,
+          "common_shares_class_a": 123676953,
+          "common_shares_class_b": 8180825,
+          "effective_common_shares": 131857778,
+          "net_common_shares_change": 2412449,
+          "options": 748735,
+          "unvested_employee_awards": 1932252,
+          "assumed_diluted_shares": 134538765,
+          "sata_shares": 14030176,
+          "net_sata_shares_change": 0,
+          "weekly_btc_cost_usd": 4544336,
+          "sats_shares": 7177904,
+          "net_sats_shares_change": 0,
+          "preferred_notional_usd": 2120808000,
+          "annual_preferred_dividends_usd": 293568392
+        },
+        "priorFacts": {
+          "cash_and_equivalents_usd": 422200000,
+          "held_strc_fair_value_usd": 48015000,
+          "held_strc_shares": 505000,
+          "btc_holdings": 44350,
+          "common_shares_class_a": 121264504,
+          "common_shares_class_b": 8180825,
+          "effective_common_shares": 129445329,
+          "options": 769674,
+          "unvested_employee_awards": 1932252,
+          "assumed_diluted_shares": 132147255,
+          "sata_shares": 14030176,
+          "sats_shares": 7177904,
+          "preferred_notional_usd": 2120808000,
+          "annual_preferred_dividends_usd": 293568392,
+          "weekly_btc_cost_usd": 1821640
+        },
+        "securities": {
+          "SATS": {
+            "issuedShares": 0,
+            "repurchasedShares": 0,
+            "netIssuanceProceedsUsd": 0,
+            "repurchaseCashUsd": 0,
+            "proceedsBasis": "gross, before sales agent commissions"
+          }
+        },
+        "missing": [],
+        "issues": [],
+        "extractionValidated": true
+      },
+      "attempts": 1,
+      "nextDocumentAttemptAt": 0,
+      "error": null,
+      "manualReview": {
+        "reviewedAt": "2026-12-28T14:11:22.678122+00:00",
+        "balanceSource": "SEC 8-K, checked against issuer dashboard",
+        "reported_weekly_average_btc_price_usd": 48344,
+        "basis": "Purchase sentence, balance table and ATM table all cover Dec 19-24 (balance Dec 24, the last trading day before the Christmas holiday), so the collector's period stands. 94 BTC (44,350 to 44,444) at about $48,344; cost taken as 94 x $48,344 = $4.54m, the 8-K basis used each week (the dashboard lists 94.36 BTC for $4,561,743 on Dec 24). SATS row in the primary 8-K: 7,177,904 shares, unchanged; no SATS or SATA sales. Common: 2,412,449 Class A shares sold for $26,734 thousand gross (ATM table), matching the balance table's +2,412,449 effective shares; options fell 20,939, so assumed fully diluted shares rose 2,391,510 to 134,538,765. The ledger's common capital stays net share change x the dated ASST VWAP estimate. Cash $439.2m (+$17.0m) and STRC $49.874m (505,000 shares)."
+      }
+    },
+    {
+      "ticker": "MSTR",
+      "issuer": "Strategy",
+      "cik": "0001050446",
       "accession": "0001193125-26-504333",
       "form": "8-K",
       "filedDate": "2026-12-21",
@@ -3055,5 +3231,5 @@
       "error": null
     }
   ],
-  "reconciledAt": "2026-12-21T13:16:42.372687+00:00"
+  "reconciledAt": "2026-12-28T14:11:22.678122+00:00"
 }

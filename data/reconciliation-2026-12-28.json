@@ -1,0 +1,124 @@
+{
+  "edition": "2026-12-28",
+  "retrievedAt": "2026-12-28T14:11:22.678122+00:00",
+  "update_type": "reviewed Strategy BTC table (no purchases; collector marked it partial) and Strive balance (SATS row, BTC cost from 8-K average); automatic Strategy roll-forward",
+  "filings": {
+    "MSTR": {
+      "accession": "0001193125-26-509243",
+      "balanceDate": "2026-12-27",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm",
+      "sha256": "cec0860e3c4f5a8c3596fed43e58006531bae42f80856840dfa90f0cb3207d1c"
+    },
+    "ASST": {
+      "accession": "0001628280-26-081212",
+      "balanceDate": "2026-12-24",
+      "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026081212/asst-20261228.htm",
+      "sha256": "a6bec7311aa95b2a671368ef04cd73a4812cc5ca211426c8c2fdedb5febe5879"
+    }
+  },
+  "strategy_automatic": {
+    "balance_date": "2026-12-27",
+    "seed": "reconciliation-2026-11-09.json (Nov 8: 425,591,000 basic shares) + Nov 15 through Dec 27 8-K ATM shares",
+    "effective_common_shares": 455581831,
+    "strc_repurchased_shares": 2477886,
+    "strc_repurchase_cash_usd": 242600000,
+    "btc_holdings": 855000,
+    "weekly_btc_purchases": 0,
+    "weekly_btc_sales": 0,
+    "usd_reserve_usd": 3640000000,
+    "usd_cash_usd": 1140000000,
+    "usd_reserve_dividends_interest_usd": 13600000,
+    "preferred_claims_usd": 10264709696.486666,
+    "preferred_claims_eur": 793729166.6666667,
+    "debt_principal": 6753703000,
+    "note": "No bitcoin bought or sold; the 8-K's BTC table is now headed 'BTC Purchased / Sold', which the collector did not parse, so it marked the filing partial (btc_holdings and weekly_btc_activity missing). Reviewed: 855,000 BTC, cost basis $64.42B, average $75,340. Basic shares roll the Dec 20 count (450,711,066) forward with the 8-K ATM shares (4,870,765); employee issuance is not included. STRC shares fall to 60,769,241 after the 2,477,886-share repurchase; it accrues its declared unpaid daily dividends ($0.12/share). Quarterly series accrue 87 days (30/360) since Sep 30. Debt unchanged. The USD Reserve paid $13.6m of preferred dividends. Comparison BTC and EUR/USD marks are the archived Dec 21 release snapshot (data/release-prices/2026-12-21.json: $45,107.67, 1.0708), not the automatic acceptance-hour marks ($45,135.86, 1.07124)."
+  },
+  "strive_preferred_components": {
+    "SATA": {
+      "shares": 14030176,
+      "base": 100,
+      "annual_rate_pct": 13.25,
+      "claims_usd": 1403017600
+    },
+    "SATS": {
+      "shares": 7177904,
+      "base": 100,
+      "annual_rate_pct": 15,
+      "accrued_dividends_usd": 0,
+      "claims_usd": 717790400
+    }
+  },
+  "strive_sats_funding": {
+    "issued_shares": 0,
+    "gross_proceeds_usd": 0,
+    "basis": "8-K ATM table, after 4pm Dec 18 through 4pm Dec 24"
+  },
+  "strive_common_atm": {
+    "reported_issued_shares": 2412449,
+    "reported_gross_proceeds_usd": 26734000,
+    "balance_table_net_effective_change": 2412449,
+    "ledger_method": "net share change (2,412,449) x dated 5-minute ASST VWAP (data/asst-vwap-2026-12-28.json, $10.7480, Dec 21-24, 276 bars; Dec 24 a half day; 1-minute bars were incomplete) = $25,929,021, the report's established estimate; the disclosed gross is $26.734m ($11.08 a share)"
+  },
+  "strive_preferred_closes": {
+    "SATA": [
+      71.0,
+      70.15,
+      67.94,
+      67.03,
+      67.58,
+      74.86,
+      76.47,
+      76.83,
+      79.03,
+      79.84,
+      82.95
+    ],
+    "SATS": [
+      69.0,
+      67.52,
+      66.13,
+      63.33,
+      66.34,
+      71.73,
+      75.1,
+      76.35,
+      79.49,
+      78.52,
+      82.07
+    ],
+    "basis": "Yahoo daily closes Dec 10-24, rounded to cents; all below $100"
+  },
+  "strive_btc_cost": {
+    "usd": 4544336,
+    "btc": 94,
+    "reported_average_price_usd": 48344,
+    "filing_activity_period": [
+      "2026-12-19",
+      "2026-12-24"
+    ],
+    "basis": "8-K: 94 BTC at about $48,344 inclusive of fees; cost = 94 x $48,344. Issuer dashboard lists 94.36 BTC for $4,561,743 dated Dec 24."
+  },
+  "strive_sata_dividends": "Treated paid through Dec 24 (scheduled payments assumed paid); the dashboard's preferredDividends list was empty on Dec 28.",
+  "strive_sata_rate": {
+    "current_pct": 13.25,
+    "from_2027_01_01_pct": 13.5,
+    "source": "Strive 8-K of Dec 15, 2026"
+  },
+  "source_documents": {
+    "strategy-8k.html": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526509243/mstr-20261228.htm",
+      "bytes": 212483,
+      "sha256": "cec0860e3c4f5a8c3596fed43e58006531bae42f80856840dfa90f0cb3207d1c"
+    },
+    "strive-8k.html": {
+      "url": "https://www.sec.gov/Archives/edgar/data/1920406/000162828026081212/asst-20261228.htm",
+      "bytes": 64660,
+      "sha256": "a6bec7311aa95b2a671368ef04cd73a4812cc5ca211426c8c2fdedb5febe5879"
+    },
+    "strive-dashboard.json": {
+      "url": "https://strive.com/treasury/api/dashboard/base-data",
+      "bytes": 69783,
+      "sha256": "3d5d48e602345b8b9ec082edebb45f6938e902f9ac239caa8c847f0c497b5773"
+    }
+  }
+}

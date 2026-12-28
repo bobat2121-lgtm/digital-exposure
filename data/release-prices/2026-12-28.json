@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "fetched_at": "2026-12-28T14:32:04.301132+00:00",
+  "quotes": {
+    "MSTR": {
+      "symbol": "MSTR",
+      "price": 63.19,
+      "as_of": "2026-12-28T14:32:02+00:00",
+      "session": "regular",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSTR?interval=1d&range=5d"
+    },
+    "ASST": {
+      "symbol": "ASST",
+      "price": 11.62,
+      "as_of": "2026-12-28T14:30:01+00:00",
+      "session": "regular",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/ASST?interval=1d&range=5d"
+    },
+    "STRC": {
+      "symbol": "STRC",
+      "price": 98.285,
+      "as_of": "2026-12-28T14:30:01+00:00",
+      "session": "regular",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/STRC?interval=1d&range=5d"
+    },
+    "EURUSD=X": {
+      "symbol": "EURUSD=X",
+      "price": 1.0678,
+      "as_of": "2026-12-28T14:31:42+00:00",
+      "session": "regular",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/EURUSD%3DX?interval=1d&range=5d"
+    },
+    "BTC-USD": {
+      "symbol": "BTC-USD",
+      "price": 48514.99036341772,
+      "as_of": "2026-12-28T14:31:53.401000+00:00",
+      "session": "live",
+      "source_url": "https://api.strategy.com/btc/bitcoinKpis"
+    }
+  }
+}
